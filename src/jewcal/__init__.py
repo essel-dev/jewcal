@@ -25,10 +25,10 @@ class _Wrapper:  # pylint: disable=too-few-public-methods
             # development mode
             warn('Jewcal is deprecated, use JewCal', stacklevel=2)
 
-        return cast(ModuleType, getattr(self.wrapped, name))
+        return cast('ModuleType', getattr(self.wrapped, name))
 
 
-modules[__name__] = cast(ModuleType, _Wrapper(modules[__name__]))
+modules[__name__] = cast('ModuleType', _Wrapper(modules[__name__]))
 
 
 __all__ = [

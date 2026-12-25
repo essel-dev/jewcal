@@ -1,6 +1,6 @@
 """Unit tests for jewcal.helpers.sun."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from unittest import TestCase
 
 from src.jewcal.helpers.sun import Sun, SunEvent
@@ -13,8 +13,8 @@ class SunTestCase(TestCase):
         """Test init."""
         lat, lon = 51.22047, 4.40026
 
-        expected_sunrise = datetime(2024, 5, 31, 3, 33, 11, 506283, tzinfo=timezone.utc)
-        expected_sunset = datetime(2024, 5, 31, 19, 47, 48, 504226, tzinfo=timezone.utc)
+        expected_sunrise = datetime(2024, 5, 31, 3, 33, 11, 506283, tzinfo=UTC)
+        expected_sunset = datetime(2024, 5, 31, 19, 47, 48, 504226, tzinfo=UTC)
 
         sun = Sun(date(2024, 5, 31), lat, lon)
 
@@ -31,7 +31,7 @@ class SunTestCase(TestCase):
             39,
             42,
             429379,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
 
         lat, lon = 51.22047, 4.40026

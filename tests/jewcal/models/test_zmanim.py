@@ -1,6 +1,6 @@
 """Unit tests for jewcal.models.zmanim."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -38,8 +38,8 @@ class ZmanimTestCase(TestCase):
         location = Location(latitude=lat, longitude=lon)
 
         # erev shabbos
-        expected_plag = datetime(2024, 5, 31, 18, 6, 17, 150275, tzinfo=timezone.utc)
-        expected_neiros = datetime(2024, 5, 31, 19, 29, 48, 504226, tzinfo=timezone.utc)
+        expected_plag = datetime(2024, 5, 31, 18, 6, 17, 150275, tzinfo=UTC)
+        expected_neiros = datetime(2024, 5, 31, 19, 29, 48, 504226, tzinfo=UTC)
         erev_shabbos = Zmanim(date(2024, 5, 31), location, set_hadlokas_haneiros=True)
         self.assertEqual(expected_plag, erev_shabbos.plag_hamincha)
         self.assertEqual(expected_neiros, erev_shabbos.hadlokas_haneiros)
@@ -53,9 +53,9 @@ class ZmanimTestCase(TestCase):
             59,
             43,
             842312,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
-        expected_minutes = datetime(2024, 6, 1, 21, 0, 52, 414259, tzinfo=timezone.utc)
+        expected_minutes = datetime(2024, 6, 1, 21, 0, 52, 414259, tzinfo=UTC)
         shabbos = Zmanim(date(2024, 6, 1), location)
         self.assertEqual(expected_kochavim, shabbos.tzeis_hakochavim)
         self.assertEqual(expected_minutes, shabbos.tzeis_minutes)
@@ -70,8 +70,8 @@ class ZmanimTestCase(TestCase):
         )
 
         # erev shabbos
-        expected_plag = datetime(2024, 6, 21, 15, 18, 44, 74017, tzinfo=timezone.utc)
-        expected_neiros = datetime(2024, 6, 21, 16, 7, 36, 170118, tzinfo=timezone.utc)
+        expected_plag = datetime(2024, 6, 21, 15, 18, 44, 74017, tzinfo=UTC)
+        expected_neiros = datetime(2024, 6, 21, 16, 7, 36, 170118, tzinfo=UTC)
         erev_shabbos = Zmanim(date(2024, 6, 21), location, set_hadlokas_haneiros=True)
         self.assertEqual(expected_plag, erev_shabbos.plag_hamincha)
         self.assertEqual(expected_neiros, erev_shabbos.hadlokas_haneiros)
@@ -85,7 +85,7 @@ class ZmanimTestCase(TestCase):
             30,
             31,
             678394,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
         expected_minutes = datetime(
             2024,
@@ -95,7 +95,7 @@ class ZmanimTestCase(TestCase):
             59,
             47,
             450800,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
         shabbos = Zmanim(date(2024, 6, 22), location)
         self.assertEqual(expected_kochavim, shabbos.tzeis_hakochavim)
@@ -113,7 +113,7 @@ class ZmanimTestCase(TestCase):
         location = Location(latitude=lat, longitude=lon)
 
         mock_today.return_value = date(2024, 5, 31)
-        mock_now.return_value = datetime(2024, 5, 31, 23, 30, 0, tzinfo=timezone.utc)
+        mock_now.return_value = datetime(2024, 5, 31, 23, 30, 0, tzinfo=UTC)
         zmanim = Zmanim(date(2024, 5, 31), location)
         self.assertTrue(
             zmanim.is_now_after_nightfall(
@@ -133,7 +133,7 @@ class ZmanimTestCase(TestCase):
         location = Location(latitude=lat, longitude=lon)
 
         mock_today.return_value = date(2024, 5, 31)
-        mock_now.return_value = datetime(2024, 5, 31, 13, 30, 0, tzinfo=timezone.utc)
+        mock_now.return_value = datetime(2024, 5, 31, 13, 30, 0, tzinfo=UTC)
         zmanim = Zmanim(date(2024, 5, 31), location)
         self.assertFalse(
             zmanim.is_now_after_nightfall(

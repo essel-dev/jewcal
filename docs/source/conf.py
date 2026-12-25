@@ -4,6 +4,8 @@ For the full list of built-in configuration values, see the documentation:
 https://www.sphinx-doc.org/en/master/usage/configuration.html
 """
 
+# pylint: disable=invalid-name
+
 # https://setuptools-scm.readthedocs.io/en/latest/usage/#usage-from-sphinx
 from importlib.metadata import version as get_version
 
@@ -19,6 +21,7 @@ release: str = get_version(project)
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions: list[str] = [
+    'myst_parser',
     'sphinx.ext.napoleon',
     'sphinx.ext.autosectionlabel',
 ]
