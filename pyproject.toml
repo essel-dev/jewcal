@@ -12,6 +12,7 @@ jewcal = [
 [project]
 authors = [{name = 'essel-dev'}]
 classifiers = [
+  'Development Status :: 5 - Production/Stable',
   'Operating System :: OS Independent',
   'Programming Language :: Python :: 3.11',
   'Programming Language :: Python :: 3.12',
