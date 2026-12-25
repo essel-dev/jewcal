@@ -1,6 +1,6 @@
 """Unit tests for jewcal.core."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from doctest import NORMALIZE_WHITESPACE, DocTestSuite
 from typing import no_type_check
 from unittest import TestCase
@@ -38,7 +38,7 @@ class JewCalTestCase(TestCase):
         """Using the old class name should alert the user."""
         with self.assertWarns(UserWarning):
             # pylint: disable=import-outside-toplevel,unused-import
-            from src.jewcal import Jewcal
+            from src.jewcal import Jewcal  # noqa: PLC0415
 
             Jewcal(date(2022, 8, 14))
 
@@ -233,7 +233,7 @@ class JewCalTestCase(TestCase):
         location = Location(latitude=lat, longitude=lon)
 
         date_ = date(2024, 7, 25)  # Thursday
-        now_ = datetime(2024, 7, 25, 23, 42, tzinfo=timezone.utc)  # after nightfall
+        now_ = datetime(2024, 7, 25, 23, 42, tzinfo=UTC)  # after nightfall
         mock_core_today.return_value = date_
         mock_today.return_value = date_
         mock_now.return_value = now_

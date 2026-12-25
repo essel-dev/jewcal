@@ -5,7 +5,7 @@ Built-in modules written in C cannot be mocked when unittesting.
 https://hakibenita.com/python-dependency-injection.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 
 def datetime_now() -> datetime:
@@ -14,7 +14,7 @@ def datetime_now() -> datetime:
     Returns:
         The current date and time in UTC.
     """
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 def date_today() -> date:
@@ -23,4 +23,4 @@ def date_today() -> date:
     Returns:
         The current date.
     """
-    return datetime.now(tz=timezone.utc).date()
+    return datetime.now(tz=UTC).date()

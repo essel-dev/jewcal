@@ -1,40 +1,67 @@
-# Local Development
-## Install
-### Project code
+# Contributing
+
+## Local Development
+
+### Install
+
+#### Project code
+
 ```sh
 cd && git clone # path-to-this-repository.git
+cd # path-to-downloaded-repository
 ```
 
-### uv
+#### uv
+
+Install [uv](https://docs.astral.sh/uv/).
+
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv python install 3.11 3.12 3.13 3.14 3.15
+uv sync
+uv sync --upgrade
 ```
 
-https://docs.astral.sh/uv/getting-started/installation/
+#### Pre-commit
 
-### Pre-commit
 ```sh
-pre-commit install
-pre-commit autoupdate
-pre-commit run --all-files
+uv tool install pre-commit --force
+uvx pre-commit autoupdate
+uv run pre-commit run --all-files
 ```
 
-## Develop
-### Tox
+### Develop
+
+#### Tox
+
 See [tox](pyproject.toml) for all test environments.
 
-To run all:
+Tox all:
+
 ```sh
-uvx tox
+uvx --with tox-uv tox
 ```
 
-To run a specific environment:
+Tox a specific environment:
+
 ```sh
-uvx tox -e py311
+uvx --with tox-uv tox -e py314
 ```
 
 To generate documentation:
+
 ```sh
-uvx tox -e docs
+uvx --with tox-uv tox -e docs
 ```
+
 The HTML pages are in docs/build/html.
+
+#### Build
+
+Build the package and validate its metadata and README before releasing:
+
+```sh
+uvx --with build python -m build
+uvx twine check dist/*
+```

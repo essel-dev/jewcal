@@ -133,7 +133,7 @@ class JewCal:
         """
         self._diaspora: bool = diaspora
 
-        gregorian = gregorian_date if gregorian_date else date_today()
+        gregorian = gregorian_date or date_today()
 
         self._zmanim = None
         if location:

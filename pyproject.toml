@@ -12,12 +12,12 @@ jewcal = [
 [project]
 authors = [{name = 'essel-dev'}]
 classifiers = [
-  'License :: OSI Approved :: MIT License',
   'Operating System :: OS Independent',
-  'Programming Language :: Python :: 3.10',
   'Programming Language :: Python :: 3.11',
   'Programming Language :: Python :: 3.12',
   'Programming Language :: Python :: 3.13',
+  'Programming Language :: Python :: 3.14',
+  'Programming Language :: Python :: 3.15',
   'Topic :: Utilities',
   'Typing :: Typed',
 ]
@@ -31,10 +31,11 @@ keywords = [
   'hebrew calendar',
   'zmanim',
 ]
-license = {file = 'LICENSE'}
+license = 'MIT'
+license-files = ['LICENSE']
 name = 'jewcal'
-readme = 'README.rst'
-requires-python = '>=3.10'
+readme = 'README.md'
+requires-python = '>=3.11'
 
 [project.urls]
 'Bug Tracker' = 'https://github.com/essel-dev/jewcal/issues'
@@ -47,6 +48,7 @@ jewcal = 'jewcal.__main__:main'
 
 [project.optional-dependencies]
 dev = [
+  'myst-parser',
   'pre-commit',
   'tox',
   'sphinx',
@@ -57,8 +59,8 @@ dev = [
 legacy_tox_ini = """
 	[tox]
 	envlist =
-		py{310,311,312,313}
-        ruff-format
+		py{311,312,313,314,315}
+		ruff-format
 		ruff-lint
 		pylint
 		mypy
@@ -72,10 +74,9 @@ legacy_tox_ini = """
 	wheel_build_env = .pkg
 	deps =
 		coverage
-		py310: coverage[toml]
 	commands =
 		coverage run -m unittest discover
-		py313: coverage report -m
+		py315: coverage report -m
 
 	[testenv:pylint]
 	deps = pylint
@@ -104,6 +105,7 @@ legacy_tox_ini = """
 	[testenv:docs]
 	changedir=docs/source
 	deps =
+		myst-parser
 		sphinx
 		sphinx-rtd-theme
 	allowlist_externals = make
@@ -115,10 +117,11 @@ legacy_tox_ini = """
 
 	[gh-actions]
 	python =
-		3.10: py310
 		3.11: py311
 		3.12: py312
-		3.13: py313, isort, ruff-format, ruff-lint, pylint, mypy, darglint, jewcal
+		3.13: py313
+		3.14: py314
+		3.15: py315, isort, ruff-format, ruff-lint, pylint, mypy, darglint, jewcal
 """
 
 [tool.coverage.run]
@@ -128,7 +131,7 @@ source = [
 
 [tool.ruff.lint]
 ignore = [
-  'ANN101', # flake8-annotations : missing-type-self: deprecated
+  'CPY001', # Missing copyright notice at top of file
   'PT009', # Use a regular `assert` instead of unittest-style `assertEqual`
 ]
 select = [
