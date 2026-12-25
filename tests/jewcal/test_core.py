@@ -7,7 +7,6 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 
 from src.jewcal import JewCal
-from src.jewcal.constants import SHABBOS, Action
 from src.jewcal.models.zmanim import Location
 
 
@@ -33,14 +32,6 @@ class JewCalTestCase(TestCase):
 
     def tearDown(self) -> None:
         """Clean up after tests."""
-
-    def test_deprecated_class_name(self) -> None:
-        """Using the old class name should alert the user."""
-        with self.assertWarns(UserWarning):
-            # pylint: disable=import-outside-toplevel,unused-import
-            from src.jewcal import Jewcal  # noqa: PLC0415
-
-            Jewcal(date(2022, 8, 14))
 
     def test_no_shabbos_and_yomtov(self) -> None:
         """Create a new date."""
@@ -112,39 +103,6 @@ class JewCalTestCase(TestCase):
                 "action='Havdalah'), diaspora=False, zmanim=None)"
             ),
         )
-
-    def test_deprecated_jewish_date_attributes(self) -> None:
-        """Test deprecated jewish date attributes."""
-        jewcal = JewCal(date(2024, 6, 14))
-
-        with self.assertWarns(Warning):
-            self.assertIsNotNone(jewcal.year)
-            self.assertEqual(jewcal.year, 5784)
-
-        with self.assertWarns(Warning):
-            self.assertIsNotNone(jewcal.month)
-            self.assertEqual(jewcal.month, 3)
-
-        with self.assertWarns(Warning):
-            self.assertIsNotNone(jewcal.day)
-            self.assertEqual(jewcal.day, 8)
-
-        with self.assertWarns(Warning):
-            self.assertIsNotNone(jewcal.gregorian_date)
-            self.assertEqual(jewcal.gregorian_date, date(2024, 6, 14))
-
-    def test_deprecated_events_attributes(self) -> None:
-        """Test deprecated events attributes."""
-        jewcal = JewCal(date(2024, 6, 14))
-
-        with self.assertWarns(Warning):
-            self.assertEqual(jewcal.shabbos, SHABBOS[5].title)
-
-        with self.assertWarns(Warning):
-            self.assertIsNone(jewcal.yomtov)
-
-        with self.assertWarns(Warning):
-            self.assertEqual(jewcal.category, Action.CANDLES.value)
 
     def test_events_methods_exists(self) -> None:
         """Test `Events` methods are accessible in `JewCal` class."""
