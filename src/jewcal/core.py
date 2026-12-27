@@ -93,6 +93,10 @@ False
 False
 >>> print(chol_hamoed_1.is_issur_melacha())
 False
+>>> print(chol_hamoed_1.is_issur_melacha_now())
+False
+>>> print(chol_hamoed_1.zmanim.tzeis)
+2022-04-17 19:47:02.815607+03:00
 
 >>> pprint(chol_hamoed_1.zmanim.to_dict())
  {'hadlokas_haneiros': None,
@@ -115,7 +119,7 @@ from .utils.calculations import (
     is_jewish_leap,
     weekday_from_absdate,
 )
-from .utils.datetime import date_today
+from .utils.datetime import date_today, datetime_now
 
 # pylint: disable=protected-access
 
@@ -311,3 +315,31 @@ class JewCal:
             `True` if it is Issur Melacha, `False` otherwise.
         """
         return self._events._is_issur_melacha()
+
+    def is_issur_melacha_now(self, *, start_at_plag: bool = False) -> bool:
+        """Is it Issur Melacha right now.
+
+        Returns `True` if `is_issur_melacha()` is `True`, or if `zmanim` is set and
+        the current time is between `hadlokas_haneiros` (or `plag_hamincha` when
+        `start_at_plag=True`) and `zmanim.tzeis`.
+
+        Args:
+            start_at_plag: `True` to start Issur Melacha at `plag_hamincha` instead of
+                `hadlokas_haneiros`.
+
+        Returns:
+            `True` if Issur Melacha is active right now, `False` otherwise.
+        """
+        if self.is_issur_melacha():
+            return True
+
+        if self._zmanim is None or self._zmanim.hadlokas_haneiros is None:
+            return False
+
+        start = (
+            self._zmanim.plag_hamincha
+            if start_at_plag
+            else self._zmanim.hadlokas_haneiros
+        )
+        now = datetime_now(self._zmanim.tzeis.tzinfo or UTC)
+        return start <= now <= self._zmanim.tzeis

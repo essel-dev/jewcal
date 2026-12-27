@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
     "astral>=3.2",
 ]
-description = 'Python Jewish (Hebrew) calendar library for dates, Shabbos & Yom Tov events, Issur Melacha, and zmanim (Diaspora/Israel).'
+description = 'Jewish (Hebrew) calendar library for Python: dates, Shabbos & Yom Tov, Issur Melacha, and zmanim (Diaspora/Israel).'
 dynamic = ['version']
 keywords = [
   'jewish calendar',

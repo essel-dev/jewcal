@@ -201,3 +201,15 @@ class ZmanimTestCase(TestCase):
 
         with self.assertRaises(ZoneInfoNotFoundError):
             Location(latitude=40.7128, longitude=-74.0060, timezone='Invalid/Zone')
+
+    def test_tzeis_property(self) -> None:
+        """Test `Zmanim.tzeis` selects stars or minutes from `Location`."""
+        lat, lon = 51.22047, 4.40026
+
+        loc_stars = Location(latitude=lat, longitude=lon, use_tzeis_hakochavim=True)
+        zmanim_stars = Zmanim(date(2024, 6, 1), loc_stars)
+        self.assertEqual(zmanim_stars.tzeis, zmanim_stars.tzeis_hakochavim)
+
+        loc_mins = Location(latitude=lat, longitude=lon, use_tzeis_hakochavim=False)
+        zmanim_mins = Zmanim(date(2024, 6, 1), loc_mins)
+        self.assertEqual(zmanim_mins.tzeis, zmanim_mins.tzeis_minutes)

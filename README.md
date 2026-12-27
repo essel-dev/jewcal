@@ -43,10 +43,11 @@ jerushalayim = Location(
     timezone='Asia/Jerusalem',
 )
 jewcal = JewCal(diaspora=False, location=jerushalayim)
+print(jewcal.is_issur_melacha_now())  # True after candle lighting
 print(jewcal.to_dict())
 ```
 
-Example output:
+Example `to_dict()` output:
 
 ```python
 {
