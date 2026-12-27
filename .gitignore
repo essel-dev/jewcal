@@ -8,3 +8,5 @@ build
 dist
 .ruff*
 .python-version
+.venv
+uv.lock

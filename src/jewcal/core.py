@@ -93,7 +93,6 @@ False
 """
 
 from datetime import date, timedelta
-from warnings import warn
 
 from .constants import Action
 from .models.events import Events
@@ -222,97 +221,6 @@ class JewCal:
             f' zmanim={self._zmanim!r}'
             ')'
         )
-
-    @property
-    def year(self) -> int:
-        """Get the year in the Jewish calendar.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`jewish_date` ``.year``
-
-        Returns:
-            The year in the Jewish calendar.
-        """
-        warn('year is deprecated, use jewish_date.year', stacklevel=2)
-        year: int = self._jewish_date.year
-        return year
-
-    @property
-    def month(self) -> int:
-        """Get the month in the Jewish year.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`jewish_date` ``.month``
-
-        Returns:
-            The month in the Jewish year.
-        """
-        warn('month is deprecated, use jewish_date.month', stacklevel=2)
-        month: int = self._jewish_date.month
-        return month
-
-    @property
-    def day(self) -> int:
-        """Get the day in the Jewish month.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`jewish_date` ``.day``
-
-        Returns:
-            The day in the Jewish month.
-        """
-        warn('day is deprecated, use jewish_date.day', stacklevel=2)
-        day: int = self._jewish_date.day
-        return day
-
-    @property
-    def gregorian_date(self) -> date:
-        """Get the Gregorian date.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`jewish_date` ``.gregorian_date``
-
-        Returns:
-            The date in the Gregorian calendar.
-        """
-        warn(
-            'gregorian_date is deprecated, use jewish_date.gregorian_date',
-            stacklevel=2,
-        )
-        gregorian_date: date = self._jewish_date.gregorian_date
-        return gregorian_date
-
-    @property
-    def shabbos(self) -> str | None:
-        """Get the (Erev) Shabbos definition.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`events` ``.shabbos``
-
-        Returns:
-            The (Erev) Shabbos definition.
-        """
-        warn('shabbos is deprecated, use events.shabbos', stacklevel=2)
-        return self._events.shabbos
-
-    @property
-    def yomtov(self) -> str | None:
-        """Get the (Erev) Yom Tov definition.
-
-        .. deprecated:: 0.6.0 Use :py:attr:`events` ``.yomtov``
-
-        Returns:
-            The (Erev) Yom Tov definition.
-        """
-        warn('yomtov is deprecated, use events.yomtov', stacklevel=2)
-        return self._events.yomtov
-
-    @property
-    def category(self) -> str | None:
-        """Get the category (`Candles` or `Havdalah`).
-
-        .. deprecated:: 0.6.0 Use :py:attr:`events` ``.action``
-
-        Returns:
-            The category (`Candles` or `Havdalah`).
-        """
-        warn('category is deprecated, use events.action', stacklevel=2)
-        return self._events.action
 
     def has_events(self) -> bool:
         """Are there any events [(Erev) Shabbos or (Erev) Yom Tov].

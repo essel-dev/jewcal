@@ -8,7 +8,6 @@ The JewCal Class
 
 .. autoclass:: JewCal
     :members:
-    :exclude-members: year, month, day, gregorian_date, shabbos, yomtov, category
 
 The Jewish Date
 ----------------
@@ -35,15 +34,3 @@ The Zmanim
 
 .. autoclass:: Zmanim
     :members:
-
-
-Deprecated
-----------
-
-.. autoproperty:: JewCal.year
-.. autoproperty:: JewCal.month
-.. autoproperty:: JewCal.day
-.. autoproperty:: JewCal.gregorian_date
-.. autoproperty:: JewCal.shabbos
-.. autoproperty:: JewCal.yomtov
-.. autoproperty:: JewCal.category
