@@ -19,16 +19,16 @@ Install [uv](https://docs.astral.sh/uv/).
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 uv python install 3.11 3.12 3.13 3.14 3.15
-uv sync
-uv sync --upgrade
+uv sync --extra dev
+uv sync --extra dev --upgrade
 ```
 
 #### Pre-commit
 
 ```sh
-uv tool install pre-commit --force
-uvx pre-commit autoupdate
-uv run pre-commit run --all-files
+uv run --extra dev pre-commit install
+uv run --extra dev pre-commit autoupdate
+uv run --extra dev pre-commit run --all-files
 ```
 
 ### Develop
