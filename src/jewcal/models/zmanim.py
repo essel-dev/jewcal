@@ -89,7 +89,21 @@ class Zmanim:
     tzeis_minutes: datetime = field(init=False)
     """Nightfall at minutes after sunset."""
 
-    _tzinfo: tz_info = field(init=False, default=UTC, repr=False)
+    _location: Location = field(init=False, repr=False)
+
+    @property
+    def tzeis(self) -> datetime:
+        """Get the configured Tzeis (nightfall) time.
+
+        Returns:
+            `tzeis_hakochavim` if `Location.use_tzeis_hakochavim` is `True`,
+            otherwise `tzeis_minutes`.
+        """
+        return (
+            self.tzeis_hakochavim
+            if self._location.use_tzeis_hakochavim
+            else self.tzeis_minutes
+        )
 
     def __post_init__(
         self,
@@ -146,9 +160,9 @@ class Zmanim:
                 otherwise.
         """
         lat, lon = location.latitude, location.longitude
-        self._tzinfo = location.tzinfo
+        self._location = location
 
-        sun = Sun(gregorian_date, lat, lon, tzinfo=self._tzinfo)
+        sun = Sun(gregorian_date, lat, lon, tzinfo=location.tzinfo)
         sunrise, sunset = sun.sunrise, sun.sunset
 
         tzeis_hakochavim = sun.deg_below_horizon(TZEIS_HAKOCHAVIM, SunEvent.SET)
@@ -185,6 +199,6 @@ class Zmanim:
         )
 
         return bool(
-            nightfall_time.date() == date_today(self._tzinfo)
-            and datetime_now(self._tzinfo) > nightfall_time,
+            nightfall_time.date() == date_today(self._location.tzinfo)
+            and datetime_now(self._location.tzinfo) > nightfall_time,
         )

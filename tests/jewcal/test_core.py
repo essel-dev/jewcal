@@ -308,3 +308,29 @@ class JewCalTestCase(TestCase):
         after_tzeis = JewCal(location=ny)
         self.assertEqual(after_tzeis.jewish_date.gregorian_date, date(2024, 6, 1))
         self.assertTrue(after_tzeis.is_shabbos())
+
+    @patch('src.jewcal.core.datetime_now', autospec=True)
+    def test_is_issur_melacha_now(self, mock_now: Mock) -> None:
+        """Test `is_issur_melacha_now` before/after candles, plag, and on Shabbos."""
+        # Without location: matches is_issur_melacha()
+        self.assertFalse(JewCal(date(2024, 5, 31)).is_issur_melacha_now())
+        self.assertTrue(JewCal(date(2024, 6, 1)).is_issur_melacha_now())
+
+        # Erev Shabbos in Antwerp: plag ~18:06 UTC, candles ~19:29 UTC, tzeis ~20:58 UTC
+        antwerp = Location(latitude=51.22047, longitude=4.40026)
+        erev = JewCal(date(2024, 5, 31), location=antwerp)
+
+        # Before plag (17:00 UTC)
+        mock_now.return_value = datetime(2024, 5, 31, 17, 0, tzinfo=UTC)
+        self.assertFalse(erev.is_issur_melacha_now())
+        self.assertFalse(erev.is_issur_melacha_now(start_at_plag=True))
+
+        # Between plag and candles (18:30 UTC)
+        mock_now.return_value = datetime(2024, 5, 31, 18, 30, tzinfo=UTC)
+        self.assertFalse(erev.is_issur_melacha_now())
+        self.assertTrue(erev.is_issur_melacha_now(start_at_plag=True))
+
+        # Between candles and tzeis (20:00 UTC)
+        mock_now.return_value = datetime(2024, 5, 31, 20, 0, tzinfo=UTC)
+        self.assertTrue(erev.is_issur_melacha_now())
+        self.assertTrue(erev.is_issur_melacha_now(start_at_plag=True))
