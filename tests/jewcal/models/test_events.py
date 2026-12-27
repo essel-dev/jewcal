@@ -2,7 +2,7 @@
 
 from unittest import TestCase
 
-from src.jewcal.constants import SHABBOS, YOMTOV, YOMTOV_ISRAEL, Action
+from src.jewcal.constants import SHABBOS, YOMTOV_DIASPORA, YOMTOV_ISRAEL, Action
 from src.jewcal.models.events import Events
 
 # ruff: noqa: SLF001
@@ -18,13 +18,13 @@ class EventsTestCase(TestCase):
         # 2022, 4, 16
         shabbos_pesach_1 = Events(6, 1, 15, diaspora=True)
         self.assertEqual(shabbos_pesach_1.shabbos, SHABBOS[6].title)
-        self.assertEqual(shabbos_pesach_1.yomtov, YOMTOV[1][15].title)
+        self.assertEqual(shabbos_pesach_1.yomtov, YOMTOV_DIASPORA[1][15].title)
         self.assertEqual(shabbos_pesach_1.action, Action.CANDLES.value)
 
         # 2022, 4, 17
         pesach_2 = Events(0, 1, 16, diaspora=True)
         self.assertIsNone(pesach_2.shabbos)
-        self.assertEqual(pesach_2.yomtov, YOMTOV[1][16].title)
+        self.assertEqual(pesach_2.yomtov, YOMTOV_DIASPORA[1][16].title)
         self.assertEqual(pesach_2.action, Action.HAVDALAH.value)
 
         # Israel
@@ -80,7 +80,7 @@ class EventsTestCase(TestCase):
         shabbos_ch_h_sukkos = Events(6, 7, 19, diaspora=True)
         self.assertEqual(shabbos_ch_h_sukkos.shabbos, SHABBOS[6].title)
         self.assertEqual(shabbos_ch_h_sukkos.action, Action.HAVDALAH.value)
-        self.assertEqual(shabbos_ch_h_sukkos.yomtov, YOMTOV[7][19].title)
+        self.assertEqual(shabbos_ch_h_sukkos.yomtov, YOMTOV_DIASPORA[7][19].title)
 
         # Israel
         shabbos_ch_h_sukkos = Events(6, 7, 19, diaspora=False)
@@ -96,7 +96,7 @@ class EventsTestCase(TestCase):
         shabbos_ch_h_pesach = Events(6, 1, 17, diaspora=True)
         self.assertEqual(shabbos_ch_h_pesach.shabbos, SHABBOS[6].title)
         self.assertEqual(shabbos_ch_h_pesach.action, Action.HAVDALAH.value)
-        self.assertEqual(shabbos_ch_h_pesach.yomtov, YOMTOV[1][17].title)
+        self.assertEqual(shabbos_ch_h_pesach.yomtov, YOMTOV_DIASPORA[1][17].title)
 
         # Israel
         shabbos_ch_h_pesach = Events(6, 1, 17, diaspora=False)
@@ -153,8 +153,8 @@ class EventsTestCase(TestCase):
         # 2022, 4, 16 Shabbos, Pesach 1
         events = Events(6, 1, 15, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[6].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][15].title)
-        self.assertEqual(events.action, YOMTOV[1][15].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][15].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][15].action)
         self.assertEqual(str(events), 'Shabbos, Pesach 1')
 
     def test_no_events_to_string(self) -> None:
@@ -166,13 +166,17 @@ class EventsTestCase(TestCase):
         # 2022, 4, 16 Shabbos, Pesach 1
         events = Events(6, 1, 15, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[6].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][15].title)
-        self.assertEqual(events.action, YOMTOV[1][15].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][15].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][15].action)
         self.assertTrue(events._has_events())
 
     def test_has_no_events(self) -> None:
         """Test no events."""
         self.assertFalse(Events(4, 3, 14, diaspora=True)._has_events())
+
+
+class EventsErevTestCase(TestCase):
+    """Unittests for Events Erev / Shabbos / Yom Tov checks."""
 
     def test_is_erev_shabbos_and_not_is_shabbos(self) -> None:
         """Test Erev Shabbos."""
@@ -206,16 +210,16 @@ class EventsTestCase(TestCase):
         # 2024-09-02 Erev Rosh Hashana
         events = Events(3, 6, 29, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[6][29].title)
-        self.assertEqual(events.action, YOMTOV[6][29].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[6][29].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[6][29].action)
         self.assertTrue(events._is_erev_yomtov())
         self.assertFalse(events._is_yomtov())
 
         # 2024-10-23 Hoshana Rabba (Sukkos 7)
         events = Events(3, 7, 21, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[7][21].title)
-        self.assertEqual(events.action, YOMTOV[7][21].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[7][21].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[7][21].action)
         self.assertTrue(events._is_erev_yomtov())
         self.assertFalse(events._is_yomtov())
 
@@ -230,8 +234,8 @@ class EventsTestCase(TestCase):
         # 2024-04-28 Chol HaMoed 4 (Pesach 6)
         events = Events(3, 1, 20, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[1][20].title)
-        self.assertEqual(events.action, YOMTOV[1][20].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][20].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][20].action)
         self.assertTrue(events._is_erev_yomtov())
         self.assertFalse(events._is_yomtov())
 
@@ -248,8 +252,8 @@ class EventsTestCase(TestCase):
         # 2024-09-03 Rosh Hashana 1
         events = Events(4, 7, 1, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[7][1].title)
-        self.assertEqual(events.action, YOMTOV[7][1].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[7][1].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[7][1].action)
         self.assertFalse(events._is_erev_yomtov())
         self.assertTrue(events._is_yomtov())
 
@@ -266,7 +270,7 @@ class EventsTestCase(TestCase):
         # 2024-04-25 Chol HaMoed 1 (Sukkos 3)
         events = Events(4, 7, 17, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[7][17].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[7][17].title)
         self.assertIsNone(events.action)
         self.assertFalse(events._is_erev_yomtov())
         self.assertFalse(events._is_yomtov())
@@ -277,21 +281,21 @@ class EventsTestCase(TestCase):
         # 2023, 9, 15  Erev Rosh Hashana
         events = Events(5, 6, 29, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[5].title)
-        self.assertEqual(events.yomtov, YOMTOV[6][29].title)
-        self.assertEqual(events.action, YOMTOV[6][29].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[6][29].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[6][29].action)
         self.assertTrue(events._is_erev())
 
         # 2024, 4, 22 Erev Pesach
         events = Events(1, 1, 14, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[1][14].title)
-        self.assertEqual(events.action, YOMTOV[1][14].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][14].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][14].action)
         self.assertTrue(events._is_erev())
 
         # 2024, 4, 26  Chol HaMoed 2 (Pesach 4)
         events = Events(5, 1, 18, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[5].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][18].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][18].title)
         self.assertEqual(events.action, Action.CANDLES.value)
         self.assertTrue(events._is_erev())
 
@@ -317,34 +321,45 @@ class EventsTestCase(TestCase):
         self.assertEqual(events.action, YOMTOV_ISRAEL[6][29].action)
         self.assertTrue(events._is_erev())
 
+    def test_shabbos_and_erev_yomtov_is_not_erev(self) -> None:
+        """Shabbos and Erev Yom Tov: Candles, but already Issur Melacha."""
+        # 2021, 3, 27 Shabbos, Erev Pesach
+        for diaspora in (True, False):
+            events = Events(6, 1, 14, diaspora=diaspora)
+            self.assertEqual(events.shabbos, SHABBOS[6].title)
+            self.assertEqual(events.action, Action.CANDLES.value)
+            self.assertTrue(events._is_erev_yomtov())
+            self.assertFalse(events._is_erev())
+            self.assertTrue(events._is_issur_melacha())
+
     def test_is_not_erev(self) -> None:
         """Test it is not Erev Shabbos and/or Erev Yom Tov."""
         # Diaspora
         # 2023, 9, 16 Rosh Hashana 1
         events = Events(6, 7, 1, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[6].title)
-        self.assertEqual(events.yomtov, YOMTOV[7][1].title)
-        self.assertEqual(events.action, YOMTOV[7][1].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[7][1].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[7][1].action)
         self.assertFalse(events._is_erev())
 
         # 2023, 9, 17 Rosh Hashana 2
         events = Events(0, 7, 2, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[7][2].title)
-        self.assertEqual(events.action, YOMTOV[7][2].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[7][2].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[7][2].action)
         self.assertFalse(events._is_erev())
 
         # 2024, 4, 25 Chol HaMoed 1 (Pesach 3)
         events = Events(4, 1, 17, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[1][17].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][17].title)
         self.assertIsNone(events.action)
         self.assertFalse(events._is_erev())
 
         # 2024, 4, 27 Chol HaMoed 3 (Pesach 5)
         events = Events(6, 1, 19, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[6].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][19].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][19].title)
         self.assertEqual(events.action, Action.HAVDALAH.value)
         self.assertFalse(events._is_erev())
 
@@ -384,6 +399,10 @@ class EventsTestCase(TestCase):
         self.assertEqual(events.action, Action.CANDLES.value)
         self.assertFalse(events._is_erev())
 
+
+class EventsIssurMelachaTestCase(TestCase):
+    """Unittests for Events Issur Melacha checks."""
+
     def test_is_issur_melacha(self) -> None:
         """Test it is Issur melacha."""
         # Diaspora
@@ -397,21 +416,21 @@ class EventsTestCase(TestCase):
         # 2023, 4, 6 Pesach 1
         events = Events(4, 1, 15, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[1][15].title)
-        self.assertEqual(events.action, YOMTOV[1][15].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][15].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][15].action)
         self.assertTrue(events._is_issur_melacha())
 
         # 2023, 4, 7 Pesach 2
         events = Events(5, 1, 16, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[5].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][16].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][16].title)
         self.assertEqual(events.action, Action.CANDLES.value)
         self.assertTrue(events._is_issur_melacha())
 
         # 2023, 4, 8 Chol HaMoed 1 (Pesach 3)
         events = Events(6, 1, 17, diaspora=True)
         self.assertEqual(events.shabbos, SHABBOS[6].title)
-        self.assertEqual(events.yomtov, YOMTOV[1][17].title)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][17].title)
         self.assertEqual(events.action, Action.HAVDALAH.value)
         self.assertTrue(events._is_issur_melacha())
 
@@ -442,8 +461,8 @@ class EventsTestCase(TestCase):
         # 2023, 4, 5 Erev Pesach
         events = Events(3, 1, 14, diaspora=True)
         self.assertIsNone(events.shabbos)
-        self.assertEqual(events.yomtov, YOMTOV[1][14].title)
-        self.assertEqual(events.action, YOMTOV[1][14].action)
+        self.assertEqual(events.yomtov, YOMTOV_DIASPORA[1][14].title)
+        self.assertEqual(events.action, YOMTOV_DIASPORA[1][14].action)
         self.assertFalse(events._is_issur_melacha())
 
         # Israel

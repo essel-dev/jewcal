@@ -25,12 +25,16 @@ classifiers = [
 dependencies = [
     "astral>=3.2",
 ]
-description = 'Convert Gregorian to Jewish dates with holidays and zmanim (Diaspora/Israel).'
+description = 'Python Jewish (Hebrew) calendar library for dates, Shabbos & Yom Tov events, Issur Melacha, and zmanim (Diaspora/Israel).'
 dynamic = ['version']
 keywords = [
   'jewish calendar',
   'hebrew calendar',
   'zmanim',
+  'shabbos',
+  'shabbat',
+  'yom tov',
+  'home assistant',
 ]
 license = 'MIT'
 license-files = ['LICENSE']
@@ -132,8 +136,10 @@ source = [
 
 [tool.ruff.lint]
 ignore = [
+  'COM812', # Conflicts with ruff formatter
   'CPY001', # Missing copyright notice at top of file
   'PT009', # Use a regular `assert` instead of unittest-style `assertEqual`
+  'PT027', # Use `pytest.raises` instead of unittest-style `assertRaises`
 ]
 select = [
   'ALL',

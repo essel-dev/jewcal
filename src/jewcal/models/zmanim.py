@@ -1,8 +1,10 @@
 """Zmanim model."""
 
 from dataclasses import InitVar, dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from datetime import tzinfo as tz_info
 from typing import Final
+from zoneinfo import ZoneInfo
 
 from jewcal.helpers.sun import Sun, SunEvent
 from jewcal.utils.datetime import date_today, datetime_now
@@ -34,6 +36,26 @@ class Location:
 
     tzeis_minutes: int = field(default=72)
     """Tzeis at minutes after sunset."""
+
+    timezone: tz_info | str = field(default=UTC)
+    """Timezone for zmanim and nightfall date rollover (IANA name or `tzinfo`)."""
+
+    _tzinfo: tz_info = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        """Resolve string timezone names into `ZoneInfo` instances."""
+        self._tzinfo = (
+            ZoneInfo(self.timezone) if isinstance(self.timezone, str) else self.timezone
+        )
+
+    @property
+    def tzinfo(self) -> tz_info:
+        """Get the resolved timezone object.
+
+        Returns:
+            The resolved `tzinfo` instance.
+        """
+        return self._tzinfo
 
 
 @dataclass
@@ -67,6 +89,8 @@ class Zmanim:
     tzeis_minutes: datetime = field(init=False)
     """Nightfall at minutes after sunset."""
 
+    _tzinfo: tz_info = field(init=False, default=UTC, repr=False)
+
     def __post_init__(
         self,
         gregorian_date: date,
@@ -91,7 +115,7 @@ class Zmanim:
         """Get the zmanim as a dictionary.
 
         Returns:
-            A dictionary representation of the zmanim in UTC.
+            A dictionary representation of the zmanim in the location's timezone.
         """
         hadlokas_haneiros = (
             self.hadlokas_haneiros.isoformat() if self.hadlokas_haneiros else None
@@ -122,8 +146,9 @@ class Zmanim:
                 otherwise.
         """
         lat, lon = location.latitude, location.longitude
+        self._tzinfo = location.tzinfo
 
-        sun = Sun(gregorian_date, lat, lon)
+        sun = Sun(gregorian_date, lat, lon, tzinfo=self._tzinfo)
         sunrise, sunset = sun.sunrise, sun.sunset
 
         tzeis_hakochavim = sun.deg_below_horizon(TZEIS_HAKOCHAVIM, SunEvent.SET)
@@ -160,5 +185,6 @@ class Zmanim:
         )
 
         return bool(
-            nightfall_time.date() == date_today() and datetime_now() > nightfall_time,
+            nightfall_time.date() == date_today(self._tzinfo)
+            and datetime_now(self._tzinfo) > nightfall_time,
         )

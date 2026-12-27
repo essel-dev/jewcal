@@ -1,7 +1,8 @@
 """Get sunrise, sunset using `Astral` library."""
 
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from datetime import tzinfo as tz_info
 from enum import Enum, unique
 
 from astral import LocationInfo, Observer, SunDirection
@@ -20,7 +21,7 @@ class SunEvent(Enum):
 class Sun:
     """Sun positions for a geographic location on a certain date.
 
-    Get the times in UTC for:
+    Get the times for:
         - sunrise
         - sunset
     """
@@ -42,11 +43,14 @@ class Sun:
         - Decimal degrees (DD): 2.17403
     """
 
+    tzinfo: tz_info = field(default=UTC)
+    """The timezone for the calculated sun times."""
+
     sunrise: datetime = field(init=False)
-    """The time for sunrise in UTC."""
+    """The time for sunrise."""
 
     sunset: datetime = field(init=False)
-    """The time for sunset in UTC."""
+    """The time for sunset."""
 
     observer: Observer = field(init=False, repr=False)
 
@@ -55,7 +59,7 @@ class Sun:
         location = LocationInfo('', '', '', self.latitude, self.longitude)
         self.observer = location.observer
 
-        s = sun(self.observer, date=self.date)
+        s = sun(self.observer, date=self.date, tzinfo=self.tzinfo)
 
         self.sunrise, self.sunset = s['sunrise'], s['sunset']
 
@@ -71,10 +75,16 @@ class Sun:
             sun_event: The sun event (sunrise or sunset).
 
         Returns:
-            The time in UTC.
+            The time in the configured timezone.
         """
         direction: SunDirection = (
             SunDirection.RISING if sun_event is SunEvent.RISE else SunDirection.SETTING
         )
 
-        return time_at_elevation(self.observer, deg_below_horizon, self.date, direction)
+        return time_at_elevation(
+            self.observer,
+            deg_below_horizon,
+            self.date,
+            direction,
+            tzinfo=self.tzinfo,
+        )

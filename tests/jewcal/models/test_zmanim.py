@@ -1,10 +1,52 @@
 """Unit tests for jewcal.models.zmanim."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from unittest import TestCase
 from unittest.mock import Mock, patch
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from src.jewcal.models.zmanim import Location, Zmanim
+
+
+class LocationTestCase(TestCase):
+    """Unit tests for Location."""
+
+    def test_default_timezone(self) -> None:
+        """Default timezone resolves to UTC."""
+        location = Location(latitude=51.22047, longitude=4.40026)
+        self.assertEqual(location.tzinfo, UTC)
+
+    def test_timezone_string(self) -> None:
+        """IANA timezone string resolves to a ZoneInfo instance."""
+        location = Location(
+            latitude=40.7128,
+            longitude=-74.0060,
+            timezone='America/New_York',
+        )
+        self.assertEqual(location.tzinfo, ZoneInfo('America/New_York'))
+
+    def test_timezone_tzinfo_instance(self) -> None:
+        """Passing a tzinfo instance keeps it as-is."""
+        jerusalem_tz = ZoneInfo('Asia/Jerusalem')
+        location = Location(
+            latitude=31.76904,
+            longitude=35.21633,
+            timezone=jerusalem_tz,
+        )
+        self.assertIs(location.tzinfo, jerusalem_tz)
+
+        fixed_tz = timezone(timedelta(hours=2))
+        fixed_location = Location(
+            latitude=31.76904,
+            longitude=35.21633,
+            timezone=fixed_tz,
+        )
+        self.assertIs(fixed_location.tzinfo, fixed_tz)
+
+    def test_invalid_timezone_string(self) -> None:
+        """Invalid IANA timezone string raises ZoneInfoNotFoundError."""
+        with self.assertRaises(ZoneInfoNotFoundError):
+            Location(latitude=40.7128, longitude=-74.0060, timezone='Invalid/Zone')
 
 
 class ZmanimTestCase(TestCase):
@@ -140,3 +182,22 @@ class ZmanimTestCase(TestCase):
                 use_tzeis_hakochavim=location.use_tzeis_hakochavim,
             ),
         )
+
+    def test_timezone_string_and_zoneinfo(self) -> None:
+        """Test Location with IANA timezone string and ZoneInfo (e.g. Americas)."""
+        ny = Location(
+            latitude=40.7128,
+            longitude=-74.0060,
+            timezone='America/New_York',
+        )
+        self.assertEqual(ny.tzinfo, ZoneInfo('America/New_York'))
+
+        zmanim = Zmanim(date(2024, 5, 31), ny, set_hadlokas_haneiros=True)
+        self.assertEqual(zmanim.sunrise.tzinfo, ZoneInfo('America/New_York'))
+        self.assertGreater(zmanim.sunset, zmanim.sunrise)
+        self.assertGreater(zmanim.plag_hamincha, zmanim.sunrise)
+        self.assertLess(zmanim.plag_hamincha, zmanim.sunset)
+        self.assertTrue(str(zmanim.to_dict()['sunset']).endswith('-04:00'))
+
+        with self.assertRaises(ZoneInfoNotFoundError):
+            Location(latitude=40.7128, longitude=-74.0060, timezone='Invalid/Zone')

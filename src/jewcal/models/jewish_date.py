@@ -79,14 +79,28 @@ class JewishDate:
     _is_leap_year: bool = field(repr=False)
     """Is it a Jewish leap year."""
 
+    @property
+    def is_leap_year(self) -> bool:
+        """Is it a Jewish leap year.
+
+        Returns:
+            `True` if it is a Jewish leap year, `False` otherwise.
+        """
+        return self._is_leap_year
+
+    @property
+    def month_name(self) -> str:
+        """Get the name of the Jewish month.
+
+        Returns:
+            The readable name of the Jewish month (e.g. `Adar`, `Adar 1`, `Adar 2`).
+        """
+        return str(Month.get(self.month, is_leap=self._is_leap_year))
+
     def __str__(self) -> str:
         """The Jewish date as a string.
 
         Returns:
             The Jewish date.
         """
-        return (
-            f'{self.day}'
-            f' {Month.get(self.month, is_leap=self._is_leap_year)}'
-            f' {self.year}'
-        )
+        return f'{self.day} {self.month_name} {self.year}'
