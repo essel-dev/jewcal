@@ -105,6 +105,33 @@ class JewCalTestCase(TestCase):
             ),
         )
 
+    def test_to_dict(self) -> None:
+        """Test `JewCal.to_dict()` with and without a location."""
+        self.assertEqual(
+            JewCal(date(2024, 5, 31)).to_dict(),
+            {
+                'jewish_date': {
+                    'year': 5784,
+                    'month': 2,
+                    'day': 23,
+                    'month_name': 'Iyar',
+                    'is_leap_year': True,
+                    'gregorian_date': '2024-05-31',
+                },
+                'events': {
+                    'shabbos': 'Erev Shabbos',
+                    'yomtov': None,
+                    'action': 'Candles',
+                },
+                'diaspora': True,
+                'zmanim': None,
+            },
+        )
+
+        location = Location(latitude=51.22047, longitude=4.40026)
+        with_zmanim = JewCal(date(2024, 5, 31), location).to_dict()
+        self.assertIsInstance(with_zmanim['zmanim'], dict)
+
     def test_events_methods_exists(self) -> None:
         """Test `Events` methods are accessible in `JewCal` class."""
         jewcal = JewCal()

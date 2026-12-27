@@ -67,3 +67,18 @@ class JewishDateTestCase(TestCase):
         leap_adar_2 = JewishDate(5784, 13, 1, date(2024, 3, 11), _is_leap_year=True)
         self.assertTrue(leap_adar_2.is_leap_year)
         self.assertEqual(leap_adar_2.month_name, 'Adar 2')
+
+    def test_to_dict(self) -> None:
+        """Test `JewishDate.to_dict`."""
+        date_ = JewishDate(5784, 12, 1, date(2024, 2, 10), _is_leap_year=True)
+        self.assertEqual(
+            date_.to_dict(),
+            {
+                'year': 5784,
+                'month': 12,
+                'day': 1,
+                'month_name': 'Adar 1',
+                'is_leap_year': True,
+                'gregorian_date': '2024-02-10',
+            },
+        )

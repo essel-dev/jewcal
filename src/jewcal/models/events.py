@@ -76,6 +76,18 @@ class Events:
                     # if Shabbos / Yom Tov has Candles / Havdalah, Candles has priority
                     self.action = Action.CANDLES.value
 
+    def to_dict(self) -> dict[str, str | None]:
+        """Get the events as a dictionary.
+
+        Returns:
+            A JSON-serializable dictionary representation of the events.
+        """
+        return {
+            'shabbos': self.shabbos,
+            'yomtov': self.yomtov,
+            'action': self.action,
+        }
+
     def __str__(self) -> str:
         """Get all the events as a string.
 

@@ -17,4 +17,5 @@ class MainTestCase(TestCase):
             main()
 
         self.assertIn('Today is', output.getvalue())
-        self.assertIn('JewCal(jewish_date=JewishDate(year=', output.getvalue())
+        self.assertIn("'jewish_date': {'year':", output.getvalue())
+        self.assertIn("'events': {'shabbos':", output.getvalue())
