@@ -3,9 +3,10 @@
 Diaspora
 --------
 
->>> from jewcal import JewCal
-
+>>> from datetime import date
 >>> from pprint import pprint
+
+>>> from jewcal import JewCal, Location
 
 >>> today = JewCal()  # today's date
 >>> pesach_2 = JewCal(date(2022, 4, 17))  # specific date
@@ -45,9 +46,8 @@ Israel
 >>> jerushalayim = Location(
 ...     latitude=31.76904,
 ...     longitude=35.21633,
-...     use_tzeis_hakochavim=True,
 ...     hadlokas_haneiros_minutes=40,
-...     tzeis_minutes=72,
+...     timezone='Asia/Jerusalem',
 ... )
 
 >>> today = JewCal(diaspora=False)  # today's date
@@ -85,14 +85,14 @@ False
 
 >>> pprint(chol_hamoed_1.zmanim.to_dict())
  {'hadlokas_haneiros': None,
-     'plag_hamincha': '2022-04-17T14:47:52.245352+00:00',
-     'sunrise': '2022-04-17T03:08:46.392244+00:00',
-     'sunset': '2022-04-17T16:09:09.670131+00:00',
-     'tzeis_hakochavim': '2022-04-17T16:47:02.815607+00:00',
-     'tzeis_minutes': '2022-04-17T17:21:09.670131+00:00'}
+     'plag_hamincha': '2022-04-17T17:47:52.245352+03:00',
+     'sunrise': '2022-04-17T06:08:46.392244+03:00',
+     'sunset': '2022-04-17T19:09:09.670131+03:00',
+     'tzeis_hakochavim': '2022-04-17T19:47:02.815607+03:00',
+     'tzeis_minutes': '2022-04-17T20:21:09.670131+03:00'}
 """
 
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 
 from .constants import Action
 from .models.events import Events
@@ -132,13 +132,15 @@ class JewCal:
         """
         self._diaspora: bool = diaspora
 
-        gregorian = gregorian_date or date_today()
+        tz = location.tzinfo if location else UTC
+        today = date_today(tz)
+        gregorian = gregorian_date or today
 
         self._zmanim = None
         if location:
             self._zmanim = Zmanim(gregorian, location, set_hadlokas_haneiros=True)
 
-            if gregorian == date_today() and self._zmanim.is_now_after_nightfall(
+            if gregorian == today and self._zmanim.is_now_after_nightfall(
                 use_tzeis_hakochavim=location.use_tzeis_hakochavim,
             ):
                 gregorian += timedelta(days=1)

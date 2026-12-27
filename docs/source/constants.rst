@@ -1,14 +1,14 @@
 Constants
 =========
 
+When there is no Shabbos or Yom Tov event, the corresponding attribute is ``None`` (and ``action`` is ``None`` when neither event has an action). If Shabbos and Yom Tov overlap with both ``Candles`` and ``Havdalah``, ``Candles`` takes priority.
+
 Shabbos
 -------
 
 +-----------------------------+------------------------------+
 | ``JewCal.events.shabbos``   | ``JewCal.events.action``     |
 +=============================+==============================+
-| ``None``                    | ``None``                     |
-+-----------------------------+------------------------------+
 | Erev Shabbos                | Candles                      |
 +-----------------------------+------------------------------+
 | Shabbos                     | Havdalah                     |
@@ -19,10 +19,8 @@ Yom Tov in Diaspora
 -------------------
 
 +---------------------------+------------------------------+
-|``JewCal.events.yomtov``   | ``JewCal.events.action``     |
+| ``JewCal.events.yomtov``  | ``JewCal.events.action``     |
 +===========================+==============================+
-| ``None``                  | ``None``                     |
-+---------------------------+------------------------------+
 | Erev Rosh Hashana         | Candles                      |
 +---------------------------+------------------------------+
 | Rosh Hashana 1            | Candles                      |
@@ -83,10 +81,8 @@ Yom Tov in Israel
 -----------------
 
 +-------------------------------+------------------------------+
-|``JewCal.events.yomtov``       |``JewCal.events.shabbos``     |
+| ``JewCal.events.yomtov``      | ``JewCal.events.action``     |
 +===============================+==============================+
-| ``None``                      | ``None``                     |
-+-------------------------------+------------------------------+
 | Erev Rosh Hashana             | Candles                      |
 +-------------------------------+------------------------------+
 | Rosh Hashana 1                | Candles                      |

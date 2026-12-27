@@ -2,7 +2,13 @@
 
 from dataclasses import InitVar, dataclass, field
 
-from jewcal.constants import SHABBOS, YOMTOV, YOMTOV_ISRAEL, Action
+from jewcal.constants import (
+    SHABBOS,
+    YOMTOV_DIASPORA,
+    YOMTOV_ISRAEL,
+    Action,
+    EventType,
+)
 
 
 @dataclass
@@ -33,6 +39,9 @@ class Events:
     If Shabbos and Yom Tov has `Candles` and `Havdalah`, `Candles` has priority.
     """
 
+    _shabbos_type: EventType | None = field(init=False, default=None, repr=False)
+    _yomtov_type: EventType | None = field(init=False, default=None, repr=False)
+
     def __post_init__(self, weekday: int, month: int, day: int, diaspora: bool) -> None:
         """Post init.
 
@@ -50,12 +59,14 @@ class Events:
             event = SHABBOS[weekday]
             self.shabbos = event.title
             self.action = event.action
+            self._shabbos_type = event.event_type
 
     def _set_yomtov(self, month: int, day: int, *, diaspora: bool) -> None:
-        holidays = YOMTOV if diaspora else YOMTOV_ISRAEL
+        holidays = YOMTOV_DIASPORA if diaspora else YOMTOV_ISRAEL
         if month in holidays and day in holidays[month]:
             event = holidays[month][day]
             self.yomtov = event.title
+            self._yomtov_type = event.event_type
 
             # don't overwrite action `None` if Chol HaMoed is on Shabbos
             if event.action:
@@ -83,45 +94,22 @@ class Events:
         return self.shabbos is not None or self.yomtov is not None
 
     def _is_erev_shabbos(self) -> bool:
-        return self.shabbos is not None and 'Erev' in self.shabbos
+        return self._shabbos_type is EventType.EREV
 
     def _is_shabbos(self) -> bool:
-        return self.shabbos is not None and not self._is_erev_shabbos()
+        return self._shabbos_type is EventType.SHABBOS
 
     def _is_erev_yomtov(self) -> bool:
-        return all(
-            [
-                self.yomtov is not None,
-                any(
-                    [
-                        self.yomtov and 'Erev' in self.yomtov,
-                        self.yomtov and 'Hoshana Rabba' in self.yomtov,
-                        self.yomtov and 'Pesach 6' in self.yomtov,
-                    ],
-                ),
-            ],
-        )
+        return self._yomtov_type is EventType.EREV
 
     def _is_yomtov(self) -> bool:
-        return all(
-            [
-                self.yomtov is not None,
-                not self._is_erev_yomtov(),
-                self.yomtov and 'Chol HaMoed' not in self.yomtov,
-            ],
-        )
+        return self._yomtov_type is EventType.YOMTOV
 
     def _is_erev(self) -> bool:
-        is_erev_shabbos = self._is_erev_shabbos()
-        is_erev_yomtov = self._is_erev_yomtov()
-
-        return self.action == Action.CANDLES.value and any(
-            [
-                is_erev_shabbos and self.yomtov is None,
-                self.shabbos is None and is_erev_yomtov,
-                is_erev_shabbos and is_erev_yomtov,
-                is_erev_shabbos and self.yomtov and 'Chol HaMoed' in self.yomtov,
-            ],
+        return (
+            self.action == Action.CANDLES.value
+            and not self._is_shabbos()
+            and not self._is_yomtov()
         )
 
     def _is_issur_melacha(self) -> bool:

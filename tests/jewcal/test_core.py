@@ -5,6 +5,7 @@ from doctest import NORMALIZE_WHITESPACE, DocTestSuite
 from typing import no_type_check
 from unittest import TestCase
 from unittest.mock import Mock, patch
+from zoneinfo import ZoneInfo
 
 from src.jewcal import JewCal
 from src.jewcal.models.zmanim import Location
@@ -252,3 +253,31 @@ class JewCalTestCase(TestCase):
         if not jewcal.zmanim:
             raise TypeError
         self.assertIsNone(jewcal.zmanim.hadlokas_haneiros)
+
+    @patch('src.jewcal.models.zmanim.datetime_now', autospec=True)
+    @patch('src.jewcal.models.zmanim.date_today', autospec=True)
+    @patch('src.jewcal.core.date_today', autospec=True)
+    def test_americas_timezone_nightfall_rollover(
+        self,
+        mock_core_today: Mock,
+        mock_today: Mock,
+        mock_now: Mock,
+    ) -> None:
+        """Test evening date rollover in US timezone when UTC already crossed 00:00."""
+        ny_tz = ZoneInfo('America/New_York')
+        ny = Location(latitude=40.7128, longitude=-74.0060, timezone=ny_tz)
+        friday = date(2024, 5, 31)
+        mock_core_today.return_value = friday
+        mock_today.return_value = friday
+
+        # 20:30 EDT Friday (00:30 UTC Saturday) — after sunset, before NY nightfall
+        mock_now.return_value = datetime(2024, 5, 31, 20, 30, tzinfo=ny_tz)
+        before_tzeis = JewCal(location=ny)
+        self.assertEqual(before_tzeis.jewish_date.gregorian_date, friday)
+        self.assertTrue(before_tzeis.is_erev_shabbos())
+
+        # 21:30 EDT Friday (01:30 UTC Saturday) — after NY nightfall (~21:10 EDT)
+        mock_now.return_value = datetime(2024, 5, 31, 21, 30, tzinfo=ny_tz)
+        after_tzeis = JewCal(location=ny)
+        self.assertEqual(after_tzeis.jewish_date.gregorian_date, date(2024, 6, 1))
+        self.assertTrue(after_tzeis.is_shabbos())

@@ -24,7 +24,12 @@ extensions: list[str] = [
     'myst_parser',
     'sphinx.ext.napoleon',
     'sphinx.ext.autosectionlabel',
+    'sphinx.ext.intersphinx',
 ]
+
+intersphinx_mapping = {
+    'python': ('https://docs.python.org/3', None),
+}
 
 templates_path: list[str] = ['_templates']
 exclude_patterns: list[str] = []
@@ -46,13 +51,16 @@ nitpick_ignore = [
     ('py:class', 'dataclasses.InitVar'),
     ('py:class', 'datetime.datetime'),
     ('py:class', 'datetime.date'),
+    ('py:class', 'datetime.tzinfo'),
     ('py:class', 'date'),
 ]
+suppress_warnings = ['myst.header']
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme: str = 'sphinx_rtd_theme'
+html_title: str = 'Python Jewish Calendar & Zmanim'
 html_static_path: list[str] = ['_static']
 
 # https://github.com/readthedocs/sphinx_rtd_theme/issues/1301#issuecomment-1219961515

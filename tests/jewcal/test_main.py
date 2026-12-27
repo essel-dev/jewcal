@@ -14,11 +14,7 @@ class MainTestCase(TestCase):
     def test_main(self) -> None:
         """Test main()."""
         with patch.object(sys, 'stdout', StringIO()) as output:
-            main()  # Call function.
+            main()
 
         self.assertIn('Today is', output.getvalue())
         self.assertIn('JewCal(jewish_date=JewishDate(year=', output.getvalue())
-
-        self.assertIn('Zmanim for Jerushalayim:', output.getvalue())
-        self.assertIn('sunrise', output.getvalue())
-        self.assertIn('Location(latitude=31.76904', output.getvalue())

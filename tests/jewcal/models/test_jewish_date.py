@@ -49,3 +49,21 @@ class JewishDateTestCase(TestCase):
 
         date_ = JewishDate(5784, 13, 1, date(2024, 3, 11), _is_leap_year=True)
         self.assertEqual(str(date_), '1 Adar 2 5784')
+
+    def test_properties(self) -> None:
+        """Test `is_leap_year` and `month_name` properties."""
+        non_leap = JewishDate(5783, 12, 22, date(2023, 3, 15), _is_leap_year=False)
+        self.assertFalse(non_leap.is_leap_year)
+        self.assertEqual(non_leap.month_name, 'Adar')
+
+        non_leap_nisan = JewishDate(5783, 1, 15, date(2023, 4, 6), _is_leap_year=False)
+        self.assertFalse(non_leap_nisan.is_leap_year)
+        self.assertEqual(non_leap_nisan.month_name, 'Nisan')
+
+        leap_adar_1 = JewishDate(5784, 12, 1, date(2024, 2, 10), _is_leap_year=True)
+        self.assertTrue(leap_adar_1.is_leap_year)
+        self.assertEqual(leap_adar_1.month_name, 'Adar 1')
+
+        leap_adar_2 = JewishDate(5784, 13, 1, date(2024, 3, 11), _is_leap_year=True)
+        self.assertTrue(leap_adar_2.is_leap_year)
+        self.assertEqual(leap_adar_2.month_name, 'Adar 2')
