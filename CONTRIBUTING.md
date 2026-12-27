@@ -33,6 +33,14 @@ uv run pre-commit run --all-files
 
 ### Develop
 
+#### Run CLI
+
+Run the local CLI example from the working tree:
+
+```sh
+uv run jewcal
+```
+
 #### Tox
 
 See [tox](pyproject.toml) for all test environments.
@@ -46,7 +54,7 @@ uvx --with tox-uv tox
 Tox a specific environment:
 
 ```sh
-uvx --with tox-uv tox -e py314
+uvx --with tox-uv tox -e py315
 ```
 
 To generate documentation:

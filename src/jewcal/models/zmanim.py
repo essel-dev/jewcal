@@ -32,10 +32,10 @@ class Location:
     """
 
     hadlokas_haneiros_minutes: int = field(default=18)
-    """Hadlokas Haneiros at minutes before sunset."""
+    """Hadlokas Haneiros at minutes before sunset (default 18)."""
 
     tzeis_minutes: int = field(default=72)
-    """Tzeis at minutes after sunset."""
+    """Tzeis at minutes after sunset (default 72, Rabbeinu Tam)."""
 
     timezone: tz_info | str = field(default=UTC)
     """Timezone for zmanim and nightfall date rollover (IANA name or `tzinfo`)."""
