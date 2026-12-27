@@ -43,19 +43,31 @@ jerushalayim = Location(
     timezone='Asia/Jerusalem',
 )
 jewcal = JewCal(diaspora=False, location=jerushalayim)
-print(jewcal.zmanim.to_dict())
+print(jewcal.to_dict())
 ```
 
 Example output:
 
 ```python
 {
-  'sunrise': '2024-05-31T02:34:50.704559+00:00',
-  'sunset': '2024-05-31T16:39:12.468117+00:00',
-  'plag_hamincha': '2024-05-31T15:11:15.201081+00:00',
-  'hadlokas_haneiros': '2024-05-31T15:59:12.468117+00:00',
-  'tzeis_hakochavim': '2024-05-31T17:21:11.859783+00:00',
-  'tzeis_minutes': '2024-05-31T17:51:12.468117+00:00'
+    'jewish_date': {
+        'year': 5784,
+        'month': 2,
+        'day': 23,
+        'month_name': 'Iyar',
+        'is_leap_year': True,
+        'gregorian_date': '2024-05-31',
+    },
+    'events': {'shabbos': 'Erev Shabbos', 'yomtov': None, 'action': 'Candles'},
+    'diaspora': False,
+    'zmanim': {
+        'sunrise': '2024-05-31T05:34:50.704559+03:00',
+        'sunset': '2024-05-31T19:39:12.468117+03:00',
+        'plag_hamincha': '2024-05-31T18:11:15.201081+03:00',
+        'hadlokas_haneiros': '2024-05-31T18:59:12.468117+03:00',
+        'tzeis_hakochavim': '2024-05-31T20:21:11.859783+03:00',
+        'tzeis_minutes': '2024-05-31T20:51:12.468117+03:00',
+    },
 }
 ```
 
@@ -68,7 +80,7 @@ jewcal
 Example output:
 
 ```console
-Today is 23 Iyar 5784
+Today is 23 Iyar 5784 (2024-05-31)
 
 today.has_events()=True
 today.is_erev()=True
@@ -78,20 +90,19 @@ today.is_erev_yomtov()=False
 today.is_yomtov()=False
 today.is_issur_melacha()=False
 
-JewCal(
-  jewish_date=JewishDate(
-    year=5784, month=2, day=23,
-    gregorian_date=datetime.date(2024, 5, 31)
-  ),
-  events=Events(
-    shabbos='Erev Shabbos',
-    yomtov=None,
-    action='Candles'
-  ),
-  diaspora=True,
-  zmanim=None
-)
-
+{
+    'jewish_date': {
+        'year': 5784,
+        'month': 2,
+        'day': 23,
+        'month_name': 'Iyar',
+        'is_leap_year': True,
+        'gregorian_date': '2024-05-31',
+    },
+    'events': {'shabbos': 'Erev Shabbos', 'yomtov': None, 'action': 'Candles'},
+    'diaspora': True,
+    'zmanim': None,
+}
 ```
 
 <!-- include_quickstart_end -->

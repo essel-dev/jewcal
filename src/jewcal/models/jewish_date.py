@@ -97,6 +97,21 @@ class JewishDate:
         """
         return str(Month.get(self.month, is_leap=self._is_leap_year))
 
+    def to_dict(self) -> dict[str, str | int | bool]:
+        """Get the Jewish date as a dictionary.
+
+        Returns:
+            A JSON-serializable dictionary representation of the Jewish date.
+        """
+        return {
+            'year': self.year,
+            'month': self.month,
+            'day': self.day,
+            'month_name': self.month_name,
+            'is_leap_year': self.is_leap_year,
+            'gregorian_date': self.gregorian_date.isoformat(),
+        }
+
     def __str__(self) -> str:
         """The Jewish date as a string.
 

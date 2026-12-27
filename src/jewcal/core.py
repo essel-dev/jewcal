@@ -40,6 +40,17 @@ True
 >>> print(pesach_2.zmanim is None)
 True
 
+>>> pprint(pesach_2.to_dict(), sort_dicts=False)
+{'jewish_date': {'year': 5782,
+                 'month': 1,
+                 'day': 16,
+                 'month_name': 'Nisan',
+                 'is_leap_year': True,
+                 'gregorian_date': '2022-04-17'},
+ 'events': {'shabbos': None, 'yomtov': 'Pesach 2', 'action': 'Havdalah'},
+ 'diaspora': True,
+ 'zmanim': None}
+
 
 Israel
 ------
@@ -194,6 +205,19 @@ class JewCal:
             The Zmanim.
         """
         return self._zmanim
+
+    def to_dict(self) -> dict[str, object]:
+        """Get the Jewish date, events and zmanim as a dictionary.
+
+        Returns:
+            A JSON-serializable dictionary representation of the `JewCal` object.
+        """
+        return {
+            'jewish_date': self._jewish_date.to_dict(),
+            'events': self._events.to_dict(),
+            'diaspora': self._diaspora,
+            'zmanim': self._zmanim.to_dict() if self._zmanim else None,
+        }
 
     def __str__(self) -> str:
         """The Jewish date and events as a string.
