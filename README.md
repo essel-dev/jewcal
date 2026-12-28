@@ -2,7 +2,7 @@
 
 [![Tests Status](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml)
 [![PyPi Status](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml)
-[![Documentation Status](https://readthedocs.org/projects/jewcal/badge/?version=latest)](https://jewcal.readthedocs.io/en/latest/?badge=latest)
+[![Documentation Status](https://readthedocs.org/projects/jewcal/badge/?version=latest)](https://docs.jewcal.dev/en/latest/?badge=latest)
 
 <!-- include_intro_start -->
 
@@ -109,4 +109,4 @@ Tzeis:             20:21 IDT
 ## Resources
 
 - [JewCal @ PyPI](https://pypi.org/project/jewcal/)
-- [JewCal @ Read the Docs](https://jewcal.readthedocs.io/)
+- [JewCal Documentation](https://docs.jewcal.dev/)
