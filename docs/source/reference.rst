@@ -34,3 +34,13 @@ The Zmanim
 
 .. autoclass:: Zmanim
     :members:
+
+The CLI
+-------
+
+Invoke ``jewcal`` from the command line (or ``python -m jewcal``):
+
+.. argparse::
+   :module: jewcal.__main__
+   :func: _build_parser
+   :prog: jewcal

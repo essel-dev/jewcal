@@ -6,12 +6,12 @@
 
 <!-- include_intro_start -->
 
-**JewCal** is a Python library for the Jewish (Hebrew) calendar, holidays, and zmanim (Diaspora & Israel).
+**JewCal** is a Python library and CLI for the Jewish (Hebrew) calendar, holidays, and zmanim (Diaspora & Israel).
 
-- **Jewish dates:** Gregorian ↔ Jewish date conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
-- **Shabbos & Yom Tov:** Detects Erev Shabbos, Shabbos, Erev Yom Tov, Yom Tov, Issur Melacha, and Candles / Havdalah.
+- **Date conversion:** Gregorian ↔ Jewish date conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
+- **Shabbos & Yom Tov:** Detects (Erev) Shabbos, (Erev) Yom Tov, Issur Melacha, and Candles / Havdalah.
 - **Timezone-aware zmanim:** Sunrise, sunset, Plag Hamincha, Hadlokas Haneiros, and Tzeis (3 stars or Rabbeinu Tam) in UTC or any IANA timezone.
-- **100% offline:** Pure Python (`py.typed`) with only [`astral`](https://github.com/sffjunkie/astral) as a dependency — no API calls, ideal for Home Assistant and scripts.
+- **Lightweight & MIT-licensed:** 100% offline, strictly typed (`py.typed`), with only [`astral`](https://github.com/sffjunkie/astral) as a dependency — no API calls, ideal for automations, APIs, backend jobs, and Home Assistant.
 
 <!-- include_intro_end -->
 
@@ -79,35 +79,29 @@ Example `to_dict()` output:
 ### Command-line usage
 
 ```bash
+# Today's Jewish date and events (Diaspora)
 jewcal
+
+# Specific Gregorian or Jewish date
+jewcal --date 2024-05-31
+jewcal --jewish-date 5782-1-15 --israel
+
+# Israel with zmanim and local timezone (add --json for JSON output)
+jewcal --date 2024-05-31 --israel --lat 31.76904 --lon 35.21633 --tz Asia/Jerusalem
 ```
 
 Example output:
 
 ```console
-Today is 23 Iyar 5784 (2024-05-31)
+23 Iyar 5784 (2024-05-31)
+Events: Erev Shabbos (Candles)
+Issur Melacha: No
 
-today.has_events()=True
-today.is_erev()=True
-today.is_erev_shabbos()=True
-today.is_shabbos()=False
-today.is_erev_yomtov()=False
-today.is_yomtov()=False
-today.is_issur_melacha()=False
-
-{
-    'jewish_date': {
-        'year': 5784,
-        'month': 2,
-        'day': 23,
-        'month_name': 'Iyar',
-        'is_leap_year': True,
-        'gregorian_date': '2024-05-31',
-    },
-    'events': {'shabbos': 'Erev Shabbos', 'yomtov': None, 'action': 'Candles'},
-    'diaspora': True,
-    'zmanim': None,
-}
+Sunrise:           05:34 IDT
+Plag Hamincha:     18:11 IDT
+Hadlokas Haneiros: 19:21 IDT
+Sunset:            19:39 IDT
+Tzeis:             20:21 IDT
 ```
 
 <!-- include_quickstart_end -->
