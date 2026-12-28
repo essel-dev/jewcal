@@ -22,6 +22,7 @@ release: str = get_version(project)
 
 extensions: list[str] = [
     'myst_parser',
+    'sphinxarg.ext',
     'sphinx.ext.napoleon',
     'sphinx.ext.autosectionlabel',
     'sphinx.ext.intersphinx',

@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
     "astral>=3.2",
 ]
-description = 'Jewish (Hebrew) calendar library for Python: dates, Shabbos & Yom Tov, Issur Melacha, and zmanim (Diaspora/Israel).'
+description = 'Jewish (Hebrew) calendar library & CLI for Python: dates, Shabbos & Yom Tov, Issur Melacha, and zmanim (Diaspora/Israel).'
 dynamic = ['version']
 keywords = [
   'jewish calendar',
@@ -57,6 +57,7 @@ dev = [
   'pre-commit',
   'tox',
   'sphinx',
+  'sphinx-argparse',
   'sphinx-rtd-theme',
 ]
 
@@ -112,6 +113,7 @@ legacy_tox_ini = """
 	deps =
 		myst-parser
 		sphinx
+		sphinx-argparse
 		sphinx-rtd-theme
 	allowlist_externals = make
 	commands = sphinx-build -W -b html -d {envtmpdir}/doctrees . {envtmpdir}/html

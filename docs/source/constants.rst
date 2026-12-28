@@ -1,7 +1,11 @@
 Constants
 =========
 
-When there is no Shabbos or Yom Tov event, the corresponding attribute is ``None`` (and ``action`` is ``None`` when neither event has an action). If Shabbos and Yom Tov overlap with both ``Candles`` and ``Havdalah``, ``Candles`` takes priority.
+When there is no Shabbos or Yom Tov event, the corresponding attribute is ``None`` (and ``action`` is ``None`` when neither event has an action).
+
+.. note::
+
+   If Shabbos and Yom Tov overlap with both ``Candles`` and ``Havdalah``, ``Candles`` takes priority.
 
 Shabbos
 -------
