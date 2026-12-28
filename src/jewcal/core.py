@@ -5,12 +5,15 @@ Diaspora
 
 >>> from datetime import date
 >>> from pprint import pprint
-
->>> from jewcal import JewCal, Location
+>>> from jewcal import JewCal, Location, Month
 
 >>> today = JewCal()  # today's date
->>> pesach_2 = JewCal(date(2022, 4, 17))  # specific date
 
+>>> pesach_1 = JewCal.from_jewish_date(5782, Month.NISAN, 15)
+>>> print(pesach_1.jewish_date.gregorian_date)
+2022-04-16
+
+>>> pesach_2 = JewCal(date(2022, 4, 17))  # specific date
 >>> print(pesach_2.jewish_date)
 16 Nisan 5782
 >>> print(pesach_2.events)
@@ -108,15 +111,20 @@ False
 """
 
 from datetime import UTC, date, timedelta
+from typing import Self
 
 from .constants import Action
 from .models.events import Events
-from .models.jewish_date import JewishDate
+from .models.jewish_date import JewishDate, Month
 from .models.zmanim import Location, Zmanim
 from .utils.calculations import (
+    absdate_to_gregorian,
     absdate_to_jewish,
+    days_in_jewish_month,
     gregorian_to_absdate,
     is_jewish_leap,
+    jewish_to_absdate,
+    months_in_jewish_year,
     weekday_from_absdate,
 )
 from .utils.datetime import date_today, datetime_now
@@ -125,7 +133,7 @@ from .utils.datetime import date_today, datetime_now
 
 
 class JewCal:
-    """Convert Gregorian to Jewish dates with holidays and zmanim (Diaspora/Israel)."""
+    """Jewish (Hebrew) calendar: Shabbos, Yom Tov, Issur Melacha, and zmanim."""
 
     def __init__(
         self,
@@ -134,7 +142,7 @@ class JewCal:
         *,
         diaspora: bool = True,
     ) -> None:
-        """Create a new Jewish date with holidays and zmanim for Diaspora or Israel.
+        """Create a `JewCal` instance from a Gregorian date (default: today).
 
         - Zmanim are available only if :py:class:`Location` is set.
         - If the Gregorian date is today, check if `datetime.now` is after nightfall.
@@ -171,6 +179,48 @@ class JewCal:
 
         if self._zmanim is not None and self._events.action != Action.CANDLES.value:
             self._zmanim.hadlokas_haneiros = None
+
+    @classmethod
+    def from_jewish_date(
+        cls,
+        year: int,
+        month: int,
+        day: int,
+        location: Location | None = None,
+        *,
+        diaspora: bool = True,
+    ) -> Self:
+        """Create a `JewCal` instance from a Jewish date.
+
+        Args:
+            year: The Jewish year (e.g. `5787`).
+            month: The Jewish month (`1`-`12`, `13` in a leap year, or a `Month` enum).
+            day: The day of the Jewish month (`1`-`29` or `1`-`30`).
+            location: The location to calculate the Zmanim for.
+            diaspora: `True` if outside of Israel, `False` if in Israel.
+
+        Raises:
+            ValueError: If `month` or `day` is invalid for the given Jewish year.
+
+        Returns:
+            A `JewCal` instance for the corresponding Gregorian date.
+        """
+        month_num = (
+            12 if (month is Month.ADAR_1 and is_jewish_leap(year)) else int(month)
+        )
+        max_months = months_in_jewish_year(year)
+        if not 1 <= month_num <= max_months:
+            msg = f'Invalid Jewish month {month} for year {year}'
+            raise ValueError(msg)
+
+        max_days = days_in_jewish_month(year, month_num)
+        if not 1 <= day <= max_days:
+            msg = f'Invalid Jewish day {day} for month {month_num} in year {year}'
+            raise ValueError(msg)
+
+        absdate = jewish_to_absdate(year, month_num, day)
+        g_year, g_month, g_day = absdate_to_gregorian(absdate)
+        return cls(date(g_year, g_month, g_day), location=location, diaspora=diaspora)
 
     @property
     def diaspora(self) -> bool:
