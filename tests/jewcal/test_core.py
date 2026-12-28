@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
 
-from src.jewcal import JewCal
+from src.jewcal import JewCal, Month
 from src.jewcal.models.zmanim import Location
 
 
@@ -334,3 +334,26 @@ class JewCalTestCase(TestCase):
         mock_now.return_value = datetime(2024, 5, 31, 20, 0, tzinfo=UTC)
         self.assertTrue(erev.is_issur_melacha_now())
         self.assertTrue(erev.is_issur_melacha_now(start_at_plag=True))
+
+    def test_from_jewish_date(self) -> None:
+        """Test creating `JewCal` from a Jewish date (int or `Month` enum)."""
+        pesach = JewCal.from_jewish_date(5782, 1, 15)
+        self.assertEqual(pesach.jewish_date.gregorian_date, date(2022, 4, 16))
+        self.assertTrue(pesach.is_yomtov())
+
+        # Leap year Adar 1 via Month.ADAR_1 and Adar 2 via Month.ADAR_2
+        adar_1 = JewCal.from_jewish_date(5784, Month.ADAR_1, 1)
+        self.assertEqual(adar_1.jewish_date.gregorian_date, date(2024, 2, 10))
+        self.assertEqual(adar_1.jewish_date.month_name, 'Adar 1')
+
+        adar_2 = JewCal.from_jewish_date(5784, Month.ADAR_2, 1, diaspora=False)
+        self.assertEqual(adar_2.jewish_date.gregorian_date, date(2024, 3, 11))
+        self.assertFalse(adar_2.diaspora)
+
+        # Validation errors: Adar 1/2 in non-leap year, day 30 in 29-day month
+        with self.assertRaises(ValueError):
+            JewCal.from_jewish_date(5783, Month.ADAR_1, 1)
+        with self.assertRaises(ValueError):
+            JewCal.from_jewish_date(5783, Month.ADAR_2, 1)
+        with self.assertRaises(ValueError):
+            JewCal.from_jewish_date(5784, 10, 30)

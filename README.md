@@ -8,7 +8,7 @@
 
 **JewCal** is a Python library for the Jewish (Hebrew) calendar, holidays, and zmanim (Diaspora & Israel).
 
-- **Jewish dates:** Gregorian-to-Jewish conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
+- **Jewish dates:** Gregorian ↔ Jewish date conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
 - **Shabbos & Yom Tov:** Detects Erev Shabbos, Shabbos, Erev Yom Tov, Yom Tov, Issur Melacha, and Candles / Havdalah.
 - **Timezone-aware zmanim:** Sunrise, sunset, Plag Hamincha, Hadlokas Haneiros, and Tzeis (3 stars or Rabbeinu Tam) in UTC or any IANA timezone.
 - **100% offline:** Pure Python (`py.typed`) with only [`astral`](https://github.com/sffjunkie/astral) as a dependency — no API calls, ideal for Home Assistant and scripts.
@@ -28,12 +28,16 @@ pip install jewcal
 ### Python usage
 
 ```python
-from jewcal import JewCal, Location
+from jewcal import JewCal, Location, Month
 
 # Diaspora (default, no location)
 today = JewCal()
 print(today.jewish_date)  # e.g. "23 Iyar 5784"
 print(today.is_issur_melacha())  # False
+
+# From a Jewish date
+pesach = JewCal.from_jewish_date(5782, Month.NISAN, 15)
+print(pesach.jewish_date.gregorian_date)  # 2022-04-16
 
 # Israel with zmanim & local timezone
 jerushalayim = Location(
