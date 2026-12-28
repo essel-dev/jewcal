@@ -1,5 +1,6 @@
 """Unittests for jewcal.utils.calculations."""
 
+from datetime import date
 from unittest import TestCase
 
 from src.jewcal.utils.calculations import (
@@ -58,3 +59,14 @@ class CalculationsTestCase(TestCase):
         absdate = jewish_to_absdate(5784, 2, 23)
         self.assertEqual(absdate_to_jewish(absdate), (5784, 2, 23))
         self.assertEqual(absdate_to_gregorian(absdate), (2024, 5, 31))
+
+    def test_metonic_cycle_round_trip(self) -> None:
+        """Every day across a full 19-year Metonic cycle round-trips cleanly."""
+        start = date(2020, 1, 1).toordinal()
+        end = date(2038, 12, 31).toordinal()
+        for ordinal in range(start, end + 1):
+            year, month, day = absdate_to_jewish(ordinal)
+            self.assertEqual(jewish_to_absdate(year, month, day), ordinal)
+
+        year_lengths = {days_in_jewish_year(y) for y in range(5780, 5799)}
+        self.assertEqual(year_lengths, {353, 354, 355, 383, 384, 385})
