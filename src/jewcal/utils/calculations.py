@@ -1,131 +1,130 @@
-"""Jewish calendar calculations in Python.
+"""Hebrew (Jewish) calendar arithmetic in Python.
 
-`Absolute date` means the number of days elapsed since the Gregorian date
-Sunday, December 31, 1 BCE. (Since there was no year 0, the year following
-1 BCE is 1 CE.) Thus the Gregorian date January 1, 1 CE is absolute date
-number 1.
-
-Source code Copyright © by Ulrich and David Greve (2005)
-https://www.david-greve.de/luach-code/jewish-python.html
+Implements the classical fixed Hebrew calendar (Hillel II / Rambam, Hilchos
+Kiddush HaChodesh: 19-year Metonic cycle, molad in chalakim, and the four
+Rosh Hashanah postponements / dehiyot) using proleptic Gregorian ordinal
+dates (Rata Die: 0001-01-01 CE == 1).
 """
 
 from calendar import isleap, monthrange
 from datetime import date
+from typing import Final
 
-TISHREI = 7
+# 19-year Metonic cycle (235 lunar months: 12 common years + 7 leap years)
+_METONIC_YEARS: Final[int] = 19
+_METONIC_MONTHS: Final[int] = 235
 
-# Calculated date of the world's creation, is equivalent to sunset on the Julian
-# proleptic calendar date 6 October 3761 BCE
-JEWISH_EPOCH = 1373429
+# Molad constants in chalakim (1080 parts per hour, 25920 parts per day)
+_CHALAKIM_PER_HOUR: Final[int] = 1080
+_CHALAKIM_PER_DAY: Final[int] = 24 * _CHALAKIM_PER_HOUR
+_MONTH_CHALAKIM: Final[int] = 29 * _CHALAKIM_PER_DAY + 12 * _CHALAKIM_PER_HOUR + 793
+# Molad Beharad (1 Tishrei, Year 1): Day 1 + 5h 204p (weekday 2 = Monday)
+_MOLAD_BEHARAD_CHALAKIM: Final[int] = _CHALAKIM_PER_DAY + 5 * _CHALAKIM_PER_HOUR + 204
 
-# Moon's 19 year cycle where the Moon returns to the same place
-METONIC_CYCLE = 19
+# Dehiyot (Rosh Hashanah postponement) thresholds in chalakim
+_MOLAD_ZAKEN: Final[int] = 18 * _CHALAKIM_PER_HOUR  # Noon (18h from 6 PM)
+_GATARAD_LIMIT: Final[int] = 9 * _CHALAKIM_PER_HOUR + 204  # Tue 9h 204p (common year)
+_BETUTAKPAT_LIMIT: Final[int] = 15 * _CHALAKIM_PER_HOUR + 589  # Mon 15h 589p
+
+# Days between Hebrew epoch and proleptic Gregorian ordinal 1 (0001-01-01 CE)
+_HEBREW_EPOCH_OFFSET: Final[int] = 1373429
+
+# Month numbers (Nisan=1 .. Elul=6, Tishrei=7 .. Adar=12, Adar II=13)
+_TISHREI: Final[int] = 7
+_CHESHVAN: Final[int] = 8
+_KISLEV: Final[int] = 9
+_ADAR: Final[int] = 12
+_SHORT_MONTHS: Final[frozenset[int]] = frozenset({2, 4, 6, 10, 13})
+_ADU_WEEKDAYS: Final[frozenset[int]] = frozenset({0, 3, 5})  # Sun, Wed, Fri
 
 
 def is_gregorian_leap(year: int) -> bool:
-    """Is the Gregorian year a leap year.
-
-    97 leap years occur every 400 years so that every year divisible by 4 is a
-    leap year, except if it is divisible by 100 and not divisible by 400.
+    """Return whether a Gregorian year is a leap year.
 
     Args:
         year: The Gregorian year.
 
     Returns:
-        True for leap year, False otherwise.
+        `True` if leap year, `False` otherwise.
     """
     return isleap(year)
 
 
 def is_jewish_leap(year: int) -> bool:
-    """Is the Jewish year a leap year.
+    """Return whether a Jewish year is a leap year (13 months).
 
-    Jewish years have 12 months in a regular year and 13 in a leap year.
-    Leap years occur on the 3rd, 6th, 8th, 11th, 14th, 17th, and 19th years of
-    the Metonic cycle. This is the Moon's 19 year cycle where the Moon returns
-    to exactly the same place (at the same longitude and against the same
-    constellation) in the sky with the same phase.
+    Leap years fall on years 3, 6, 8, 11, 14, 17, and 19 of the 19-year
+    Metonic cycle, equivalently ``(7 * year + 1) % 19 < 7``.
 
     Args:
         year: The Jewish year.
 
     Returns:
-        True for leap year, False otherwise.
+        `True` if leap year, `False` otherwise.
     """
-    return bool((((year * 7) + 1) % METONIC_CYCLE) < 7)  # noqa: PLR2004
+    return (7 * year + 1) % _METONIC_YEARS < 7  # noqa: PLR2004
 
 
 def days_in_gregorian_month(month: int, year: int) -> int:
-    """Get the number of days in a Gregorian month.
+    """Return the number of days in a Gregorian month.
 
     Args:
-        month: The Gregorian month.
+        month: The Gregorian month (`1`-`12`).
         year: The Gregorian year.
 
     Returns:
-         The number of days.
+        The number of days in the month.
     """
     return monthrange(year, month)[1]
 
 
 def days_in_jewish_year(year: int) -> int:
-    """Get the number of days in a Jewish year.
-
-    This is calculated as the difference between the elapsed days in
-    successive years.
+    """Return the total number of days in a Jewish year (353-355 or 383-385).
 
     Args:
         year: The Jewish year.
 
     Returns:
-        The number of days.
+        The number of days in the Jewish year.
     """
-    return _first_day_of_jewish_year(year + 1) - _first_day_of_jewish_year(year)
+    return _rosh_hashanah_day(year + 1) - _rosh_hashanah_day(year)
 
 
 def days_in_jewish_month(year: int, month: int) -> int:
-    """Get the number of days in a Jewish month.
+    """Return the number of days (29 or 30) in a Jewish month.
 
     Args:
         year: The Jewish year.
-        month: The Jewish month.
+        month: The Jewish month (`1`-`12`, or `13` in a leap year).
 
     Returns:
-        The number of days.
+        `29` or `30`.
     """
-    match month:
-        case 2 | 4 | 6 | 10 | 13:
-            return 29
-        case 12:
-            if not is_jewish_leap(year):
-                return 29
-        case 8:
-            if not _is_long_cheshvan(year):
-                return 29
-        case 9:
-            if _is_short_kislev(year):
-                return 29
-
+    if month in _SHORT_MONTHS:
+        return 29
+    if month == _ADAR and not is_jewish_leap(year):
+        return 29
+    if month == _CHESHVAN and days_in_jewish_year(year) % 10 != 5:  # noqa: PLR2004
+        return 29
+    if month == _KISLEV and days_in_jewish_year(year) % 10 == 3:  # noqa: PLR2004
+        return 29
     return 30
 
 
 def months_in_jewish_year(year: int) -> int:
-    """Get the number of months in a Jewish year.
+    """Return the number of months in a Jewish year (`12` or `13`).
 
     Args:
         year: The Jewish year.
 
     Returns:
-        The number of months.
+        `13` for a leap year, `12` for a common year.
     """
-    if is_jewish_leap(year):
-        return 13
-
-    return 12
+    return 13 if is_jewish_leap(year) else 12
 
 
 def gregorian_to_absdate(year: int, month: int, day: int) -> int:
-    """Convert the Gregorian date to an absolute date number.
+    """Convert a Gregorian date to a proleptic ordinal (Rata Die).
 
     Args:
         year: The Gregorian year.
@@ -133,217 +132,115 @@ def gregorian_to_absdate(year: int, month: int, day: int) -> int:
         day: The Gregorian day.
 
     Returns:
-        The absolute date number.
+        The ordinal day number (`0001-01-01` == `1`).
     """
     return date(year, month, day).toordinal()
 
 
 def jewish_to_absdate(year: int, month: int, day: int) -> int:
-    """Convert the Jewish date to an absolute date number.
+    """Convert a Jewish date to a proleptic Gregorian ordinal (Rata Die).
 
     Args:
         year: The Jewish year.
-        month: The Jewish month.
-        day: The Jewish day.
+        month: The Jewish month (`1`-`12`, or `13` in a leap year).
+        day: The day of the Jewish month.
 
     Returns:
-        The absolute date number.
+        The ordinal day number (`0001-01-01` == `1`).
     """
-    # Days so far this month.
-    value = day
-    return_value = value
-
-    # If before Tishrei
-    if month < TISHREI:
-        # add days in prior months this year before and after Nisan.
-        for i in range(TISHREI, months_in_jewish_year(year) + 1):
-            value = days_in_jewish_month(year, i)
-            return_value += value
-        for i in range(1, month):
-            value = days_in_jewish_month(year, i)
-            return_value += value
+    if month < _TISHREI:
+        prior_months = list(range(_TISHREI, months_in_jewish_year(year) + 1)) + list(
+            range(1, month),
+        )
     else:
-        for i in range(TISHREI, month):
-            value = days_in_jewish_month(year, i)
-            return_value += value
+        prior_months = list(range(_TISHREI, month))
 
-    # Days in prior years.
-    value = _first_day_of_jewish_year(year)
-    return_value += value
-
-    # Days elapsed before absolute date 1.
-    value = JEWISH_EPOCH
-    return_value -= value
-
-    return return_value
+    days_before_month = sum(days_in_jewish_month(year, m) for m in prior_months)
+    return _rosh_hashanah_day(year) + days_before_month + day - _HEBREW_EPOCH_OFFSET
 
 
 def absdate_to_gregorian(absdate: int) -> tuple[int, int, int]:
-    """Convert the absolute date number to a Gregorian date.
+    """Convert a proleptic ordinal (Rata Die) to a Gregorian `(year, month, day)`.
 
     Args:
-        absdate: The absolute date number.
+        absdate: The ordinal day number.
 
     Returns:
-        A tuple with the Gregorian year, month and day.
+        A `(year, month, day)` tuple.
     """
     gregorian = date.fromordinal(absdate)
-
     return (gregorian.year, gregorian.month, gregorian.day)
 
 
 def absdate_to_jewish(absdate: int) -> tuple[int, int, int]:
-    """Convert the absolute date number to a Jewish date.
+    """Convert a proleptic ordinal (Rata Die) to a Jewish `(year, month, day)`.
 
     Args:
-        absdate: The absolute date number.
+        absdate: The ordinal day number.
 
     Returns:
-        A tuple with the Jewish year, month and day.
+        A `(year, month, day)` tuple.
     """
-    approx = (absdate + JEWISH_EPOCH) // 366
+    hebrew_day = absdate + _HEBREW_EPOCH_OFFSET - 1
 
-    year_temp = approx
-    while 1:
-        absdate_temp = jewish_to_absdate(year_temp + 1, 7, 1)
-        if absdate < absdate_temp:
-            break
-        year_temp += 1
-    year = year_temp
+    # Lower-bound estimate for the Jewish year, then step forward if needed
+    year = hebrew_day // 366
+    while _rosh_hashanah_day(year + 1) <= hebrew_day:
+        year += 1
 
-    absdate_temp = jewish_to_absdate(year, 1, 1)
-    start = 7 if absdate < absdate_temp else 1
+    # Walk months in calendar order starting from Tishrei (7)
+    remaining = hebrew_day - _rosh_hashanah_day(year)
+    month_order = list(range(_TISHREI, months_in_jewish_year(year) + 1)) + list(
+        range(1, _TISHREI),
+    )
+    for month in month_order:
+        month_len = days_in_jewish_month(year, month)
+        if remaining < month_len:
+            return (year, month, remaining + 1)
+        remaining -= month_len
 
-    month_temp = start
-    while 1:
-        absdate_temp = jewish_to_absdate(
-            year,
-            month_temp,
-            days_in_jewish_month(year, month_temp),
-        )
-        if absdate <= absdate_temp:
-            break
-        month_temp += 1
-    month = month_temp
-
-    absdate_temp = jewish_to_absdate(year, month, 1)
-    day = absdate - absdate_temp + 1
-
-    return (year, month, day)
+    # Unreachable for valid dates since remaining < days_in_jewish_year(year)
+    return (year, _TISHREI - 1, remaining + 1)  # pragma: no cover
 
 
 def weekday_from_absdate(absdate: int) -> int:
-    """Get the weekday for the absolute date number.
+    """Return the weekday for an ordinal day (`0`=Sunday .. `6`=Saturday).
 
     Args:
-        absdate: The absolute date number.
+        absdate: The ordinal day number.
 
     Returns:
-        The weekday number in the range of 0-6, where 0=Sunday.
+        Weekday number `0`-`6` (`0`=Sunday, `6`=Saturday).
     """
     return absdate % 7
 
 
-def _first_day_of_jewish_year(year: int) -> int:
-    # pylint: disable-next=line-too-long
-    """Get the first day of the Jewish year as an absolute date number.
+def _rosh_hashanah_day(year: int) -> int:
+    """Return the elapsed days from the Hebrew epoch to 1 Tishrei of `year`.
 
-    There are 4 possibilities when the Jewish year starts:
-    https://en.wikibooks.org/wiki/Mathematics_of_the_Jewish_Calendar/The_four_postponements_of_the_New_Year
+    Applies the four classical Rosh Hashanah postponements (dehiyot):
+    Molad Zaken, GaTaRaD, BeTuTaKPaT, and Lo ADU Rosh.
 
     Args:
         year: The Jewish year.
 
     Returns:
-        The absolute date number.
+        Elapsed days from the Hebrew epoch to 1 Tishrei.
     """
-    # Months in complete cycles so far.
-    value = 235 * ((year - 1) // METONIC_CYCLE)
-    months_elapsed = value
+    months_elapsed = (_METONIC_MONTHS * year - 234) // _METONIC_YEARS
+    total_chalakim = _MOLAD_BEHARAD_CHALAKIM + months_elapsed * _MONTH_CHALAKIM
+    day, rem = divmod(total_chalakim, _CHALAKIM_PER_DAY)
 
-    # Regular months in this cycle.
-    value = 12 * ((year - 1) % METONIC_CYCLE)
-    months_elapsed += value
-
-    # Leap months this cycle.
-    value = ((((year - 1) % METONIC_CYCLE) * 7) + 1) // METONIC_CYCLE
-
-    months_elapsed += value
-
-    parts_elapsed = ((months_elapsed % 1080) * 793) + 204
-
-    hours_elapsed = (
-        5
-        + (months_elapsed * 12)
-        + ((months_elapsed // 1080) * 793)
-        + (parts_elapsed // 1080)
+    weekday = day % 7
+    postpone = (
+        rem >= _MOLAD_ZAKEN
+        or (weekday == 2 and rem >= _GATARAD_LIMIT and not is_jewish_leap(year))  # noqa: PLR2004
+        or (weekday == 1 and rem >= _BETUTAKPAT_LIMIT and is_jewish_leap(year - 1))
     )
+    if postpone:
+        day += 1
 
-    # Conjunction day.
-    day = 1 + (29 * months_elapsed) + (hours_elapsed // 24)
+    if day % 7 in _ADU_WEEKDAYS:
+        day += 1
 
-    # Conjunction parts.
-    parts = ((hours_elapsed % 24) * 1080) + (parts_elapsed % 1080)
-
-    if any(
-        [
-            (parts >= 19440),  # new moon is at or after midday  # noqa: PLR2004
-            all(
-                [
-                    ((day % 7) == 2),  # or is on a Tuesday  # noqa: PLR2004
-                    (
-                        parts >= 9924  # noqa: PLR2004
-                    ),  # and at 9 hours, 204 parts or later
-                    (not is_jewish_leap(year)),  # and of a common year
-                ],
-            ),
-            all(
-                [
-                    ((day % 7) == 1),  # or is on a Monday
-                    (
-                        parts >= 16789  # noqa: PLR2004
-                    ),  # and at 15 hours, 589 parts or later
-                    (is_jewish_leap(year - 1)),  # and at the end of a leap year
-                ],
-            ),
-        ],
-    ):
-        alternative_day = day + 1  # postpone Rosh Hashana one day
-    else:
-        alternative_day = day
-
-    # if Rosh Hashana starts on Sunday, Wednesday or Friday
-    if alternative_day % 7 in [0, 3, 5]:
-        alternative_day += 1  # postpone it one (more) day
-
-    return alternative_day
-
-
-def _is_long_cheshvan(year: int) -> bool:
-    """Is Cheshvan a long month.
-
-    Cheshvan is the eighth month of the Jewish year and the number of days
-    can vary.
-
-    Args:
-        year: The Jewish year.
-
-    Returns:
-         True for long, False otherwise.
-    """
-    return bool((days_in_jewish_year(year) % 10) == 5)  # noqa: PLR2004
-
-
-def _is_short_kislev(year: int) -> bool:
-    """Is Kislev a short month.
-
-    Kislev is the ninth month of the Jewish year and the number of days can
-    vary.
-
-    Args:
-        year: The Jewish year.
-
-    Returns:
-         True for short, False otherwise.
-    """
-    return bool((days_in_jewish_year(year) % 10) == 3)  # noqa: PLR2004
+    return day
