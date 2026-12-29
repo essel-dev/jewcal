@@ -174,8 +174,25 @@ class JewCalTestCase(TestCase):
         date_ = date(2024, 5, 31)
         mock_today.return_value = date_
         mock_zmanim.return_value = True
-        jewcal = JewCal(date_, location)
+        jewcal = JewCal(location=location)
         self.assertEqual(jewcal.jewish_date.gregorian_date, date(2024, 6, 1))
+
+    @patch('src.jewcal.core.date_today', autospec=True)
+    @patch('src.jewcal.core.Zmanim.is_now_after_nightfall', autospec=True)
+    def test_explicit_gregorian_date_ignores_nightfall(
+        self,
+        mock_zmanim: Mock,
+        mock_today: Mock,
+    ) -> None:
+        """Explicit gregorian_date stays on that date even after nightfall."""
+        lat, lon = 51.22047, 4.40026  # Antwerp
+        location = Location(latitude=lat, longitude=lon)
+
+        date_ = date(2024, 5, 31)
+        mock_today.return_value = date_
+        mock_zmanim.return_value = True
+        jewcal = JewCal(date_, location)
+        self.assertEqual(jewcal.jewish_date.gregorian_date, date_)
 
     @patch('src.jewcal.core.date_today', autospec=True)
     @patch('src.jewcal.core.Zmanim.is_now_after_nightfall', autospec=True)
@@ -223,7 +240,7 @@ class JewCalTestCase(TestCase):
         mock_core_today.return_value = date_
         mock_today.return_value = date_
         mock_now.return_value = now_
-        jewcal = JewCal(date_, location)
+        jewcal = JewCal(location=location)
         if not jewcal.zmanim:
             raise TypeError
 
