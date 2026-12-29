@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
     "astral>=3.2",
 ]
-description = 'Jewish (Hebrew) calendar library & CLI for Python: dates, Shabbos & Yom Tov, Issur Melacha, and zmanim (Diaspora/Israel).'
+description = 'Offline Jewish (Hebrew) calendar library & CLI: date conversion, Shabbos & Yom Tov, Issur Melacha, and Zmanim (Israel & Diaspora).'
 dynamic = ['version']
 keywords = [
   'jewish calendar',
@@ -34,6 +34,11 @@ keywords = [
   'shabbos',
   'shabbat',
   'yom tov',
+  'issur melacha',
+  'halacha',
+  'candle lighting',
+  'havdalah',
+  'offline',
   'home assistant',
   'cli',
 ]

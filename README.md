@@ -1,17 +1,17 @@
 # JewCal
 
 [![Tests Status](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml)
-[![PyPi Status](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml)
+[![PyPI Status](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml)
 [![Documentation Status](https://readthedocs.org/projects/jewcal/badge/?version=latest)](https://docs.jewcal.dev/en/latest/?badge=latest)
 
 <!-- include_intro_start -->
 
-**JewCal** is a Python library and CLI for the Jewish (Hebrew) calendar, holidays, and zmanim (Diaspora & Israel).
+**JewCal** is an offline Python library and CLI for the Jewish (Hebrew) calendar, Shabbos & Yom Tov, Issur Melacha, and Zmanim — supporting both Israel and the Diaspora.
 
 - **Date conversion:** Gregorian ↔ Jewish date conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
-- **Shabbos & Yom Tov:** Detects (Erev) Shabbos, (Erev) Yom Tov, Issur Melacha, and Candles / Havdalah.
-- **Timezone-aware zmanim:** Sunrise, sunset, Plag Hamincha, Hadlokas Haneiros, and Tzeis (3 stars or Rabbeinu Tam) in UTC or any IANA timezone.
-- **Lightweight & MIT-licensed:** 100% offline, strictly typed (`py.typed`), with only [`astral`](https://github.com/sffjunkie/astral) as a dependency — no API calls, ideal for automations, APIs, backend jobs, and Home Assistant.
+- **Shabbos & Yom Tov:** Detects (Erev) Shabbos, (Erev) Yom Tov, Issur Melacha, and candle lighting / Havdalah.
+- **Timezone-aware Zmanim:** Sunrise, sunset, Plag Hamincha, Hadlokas Haneiros, and Tzeis (3 stars or Rabbeinu Tam) in UTC or any IANA timezone.
+- **Lightweight & MIT-licensed:** 100% offline, strictly typed (`py.typed`), with only [`astral`](https://github.com/sffjunkie/astral) as a dependency—no API calls, ideal for automations, APIs, backend jobs, and Home Assistant.
 
 <!-- include_intro_end -->
 
