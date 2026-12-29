@@ -145,8 +145,8 @@ class JewCal:
         """Create a `JewCal` instance from a Gregorian date (default: today).
 
         - Zmanim are available only if :py:class:`Location` is set.
-        - If the Gregorian date is today, check if `datetime.now` is after nightfall.
-        - If it is after nightfall, the next day for :py:attr:`jewish_date` is set.
+        - When `gregorian_date` is omitted (today), if `datetime.now` is after
+          nightfall, the next day for :py:attr:`jewish_date` is set.
 
         Args:
             gregorian_date: The Gregorian date to convert from, default is today.
@@ -163,7 +163,7 @@ class JewCal:
         if location:
             self._zmanim = Zmanim(gregorian, location, set_hadlokas_haneiros=True)
 
-            if gregorian == today and self._zmanim.is_now_after_nightfall(
+            if gregorian_date is None and self._zmanim.is_now_after_nightfall(
                 use_tzeis_hakochavim=location.use_tzeis_hakochavim,
             ):
                 gregorian += timedelta(days=1)
