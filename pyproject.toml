@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
     "astral>=3.2",
 ]
-description = 'Offline Jewish (Hebrew) calendar library & CLI: date conversion, Shabbos & Yom Tov, Issur Melacha, and Zmanim (Israel & Diaspora).'
+description = 'Offline Jewish (Hebrew) calendar library & CLI with date conversion, Shabbos & Yom Tov, Issur Melacha, and Zmanim (Israel & Diaspora).'
 dynamic = ['version']
 keywords = [
   'jewish calendar',
