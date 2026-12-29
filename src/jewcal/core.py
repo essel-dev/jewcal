@@ -111,7 +111,7 @@ False
 """
 
 from datetime import UTC, date, timedelta
-from typing import Self
+from typing import Final, Self
 
 from .constants import Action
 from .models.events import Events
@@ -128,6 +128,8 @@ from .utils.calculations import (
     weekday_from_absdate,
 )
 from .utils.datetime import date_today, datetime_now
+
+MIN_JEWISH_YEAR: Final[int] = 3762
 
 # pylint: disable=protected-access
 
@@ -205,17 +207,19 @@ class JewCal:
         Returns:
             A `JewCal` instance for the corresponding Gregorian date.
         """
-        month_num = (
-            12 if (month is Month.ADAR_1 and is_jewish_leap(year)) else int(month)
-        )
-        max_months = months_in_jewish_year(year)
-        if not 1 <= month_num <= max_months:
-            msg = f'Invalid Jewish month {month} for year {year}'
+        if year < MIN_JEWISH_YEAR:
+            msg = f'Invalid year {year}: must be {MIN_JEWISH_YEAR} or later'
             raise ValueError(msg)
 
-        max_days = days_in_jewish_month(year, month_num)
-        if not 1 <= day <= max_days:
-            msg = f'Invalid Jewish day {day} for month {month_num} in year {year}'
+        is_leap = is_jewish_leap(year)
+        month_num = 12 if (month is Month.ADAR_1 and is_leap) else int(month)
+        if not 1 <= month_num <= months_in_jewish_year(year):
+            msg = f'Invalid month {month} for year {year}'
+            raise ValueError(msg)
+
+        if not 1 <= day <= days_in_jewish_month(year, month_num):
+            month_name = Month.get(month_num, is_leap=is_leap)
+            msg = f'Invalid day {day} for {month_name} {year}'
             raise ValueError(msg)
 
         absdate = jewish_to_absdate(year, month_num, day)

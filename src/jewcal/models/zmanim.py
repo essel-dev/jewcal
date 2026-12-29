@@ -3,6 +3,7 @@
 from dataclasses import InitVar, dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from datetime import tzinfo as tz_info
+from math import isfinite
 from typing import Final
 from zoneinfo import ZoneInfo
 
@@ -12,6 +13,10 @@ from jewcal.utils.datetime import date_today, datetime_now
 HALACHIC_HOURS: Final[int] = 12
 PLAG_HAMINCHA: Final[float] = 10.75
 TZEIS_HAKOCHAVIM: Final[float] = -8.5
+MIN_LATITUDE: Final[int] = -90
+MAX_LATITUDE: Final[int] = 90
+MIN_LONGITUDE: Final[int] = -180
+MAX_LONGITUDE: Final[int] = 180
 
 
 @dataclass
@@ -43,7 +48,38 @@ class Location:
     _tzinfo: tz_info = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Resolve string timezone names into `ZoneInfo` instances."""
+        """Validate coordinates/offsets and resolve string timezones.
+
+        Raises:
+            ValueError: If latitude, longitude, or minute offsets are invalid.
+        """
+        if (
+            not isfinite(self.latitude)
+            or not MIN_LATITUDE <= self.latitude <= MAX_LATITUDE
+        ):
+            msg = (
+                f'Invalid latitude {self.latitude}: '
+                f'must be between {MIN_LATITUDE} and {MAX_LATITUDE}'
+            )
+            raise ValueError(msg)
+        if (
+            not isfinite(self.longitude)
+            or not MIN_LONGITUDE <= self.longitude <= MAX_LONGITUDE
+        ):
+            msg = (
+                f'Invalid longitude {self.longitude}: '
+                f'must be between {MIN_LONGITUDE} and {MAX_LONGITUDE}'
+            )
+            raise ValueError(msg)
+        if self.hadlokas_haneiros_minutes < 0:
+            msg = (
+                f'Invalid hadlokas_haneiros_minutes {self.hadlokas_haneiros_minutes}: '
+                'must be non-negative'
+            )
+            raise ValueError(msg)
+        if self.tzeis_minutes < 0:
+            msg = f'Invalid tzeis_minutes {self.tzeis_minutes}: must be non-negative'
+            raise ValueError(msg)
         self._tzinfo = (
             ZoneInfo(self.timezone) if isinstance(self.timezone, str) else self.timezone
         )
