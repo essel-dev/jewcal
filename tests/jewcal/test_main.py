@@ -143,4 +143,4 @@ class MainTestCase(TestCase):
             main(['--jewish-date', '5783-13-1'])
 
         self.assertEqual(ctx.exception.code, 2)
-        self.assertIn('Invalid Jewish month 13', err.getvalue())
+        self.assertIn('Invalid month 13', err.getvalue())

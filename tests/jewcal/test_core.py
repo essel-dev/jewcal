@@ -368,9 +368,14 @@ class JewCalTestCase(TestCase):
         self.assertFalse(adar_2.diaspora)
 
         # Validation errors: Adar 1/2 in non-leap year, day 30 in 29-day month
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid month Adar 1 for year 5783'):
             JewCal.from_jewish_date(5783, Month.ADAR_1, 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid month Adar 2 for year 5783'):
             JewCal.from_jewish_date(5783, Month.ADAR_2, 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid day 30 for Tevet 5784'):
             JewCal.from_jewish_date(5784, 10, 30)
+        with self.assertRaisesRegex(
+            ValueError,
+            r'Invalid year 3761: must be 3762 or later',
+        ):
+            JewCal.from_jewish_date(3761, 7, 1)

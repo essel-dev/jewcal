@@ -6,7 +6,7 @@
 
 <!-- include_intro_start -->
 
-**JewCal** is an offline Python library and CLI for the Jewish (Hebrew) calendar, Shabbos & Yom Tov, Issur Melacha, and Zmanim — supporting both Israel and the Diaspora.
+**JewCal** is an offline Python library and CLI for the Jewish (Hebrew) calendar with Shabbos & Yom Tov, Issur Melacha, and Zmanim — supporting both Israel and the Diaspora.
 
 - **Date conversion:** Gregorian ↔ Jewish date conversion with month name, leap year, and automatic switch to the next Jewish day after nightfall.
 - **Shabbos & Yom Tov:** Detects (Erev) Shabbos, (Erev) Yom Tov, Issur Melacha, and candle lighting / Havdalah.

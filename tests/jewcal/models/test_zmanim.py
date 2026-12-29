@@ -48,6 +48,54 @@ class LocationTestCase(TestCase):
         with self.assertRaises(ZoneInfoNotFoundError):
             Location(latitude=40.7128, longitude=-74.0060, timezone='Invalid/Zone')
 
+    def test_invalid_latitude(self) -> None:
+        """Out-of-range or non-finite latitude raises ValueError."""
+        for bad_lat in (-90.1, 90.1, float('nan'), float('inf'), float('-inf')):
+            with (
+                self.subTest(latitude=bad_lat),
+                self.assertRaisesRegex(ValueError, 'Invalid latitude'),
+            ):
+                Location(latitude=bad_lat, longitude=0.0)
+
+    def test_invalid_longitude(self) -> None:
+        """Out-of-range or non-finite longitude raises ValueError."""
+        for bad_lon in (-180.1, 180.1, float('nan'), float('inf'), float('-inf')):
+            with (
+                self.subTest(longitude=bad_lon),
+                self.assertRaisesRegex(ValueError, 'Invalid longitude'),
+            ):
+                Location(latitude=0.0, longitude=bad_lon)
+
+    def test_boundary_coordinates(self) -> None:
+        """Boundary latitude (-90/90) and longitude (-180/180) are accepted."""
+        for lat, lon in ((-90, -180), (-90, 180), (90, -180), (90, 180)):
+            with self.subTest(latitude=lat, longitude=lon):
+                loc = Location(latitude=lat, longitude=lon)
+                self.assertEqual(loc.latitude, lat)
+                self.assertEqual(loc.longitude, lon)
+
+    def test_invalid_minutes(self) -> None:
+        """Negative hadlokas_haneiros_minutes or tzeis_minutes raise ValueError."""
+        with self.assertRaisesRegex(ValueError, 'Invalid hadlokas_haneiros_minutes'):
+            Location(
+                latitude=31.76904,
+                longitude=35.21633,
+                hadlokas_haneiros_minutes=-1,
+            )
+        with self.assertRaisesRegex(ValueError, 'Invalid tzeis_minutes'):
+            Location(latitude=31.76904, longitude=35.21633, tzeis_minutes=-1)
+
+    def test_zero_minutes_allowed(self) -> None:
+        """Zero minutes for candle lighting and tzeis are accepted."""
+        loc = Location(
+            latitude=31.76904,
+            longitude=35.21633,
+            hadlokas_haneiros_minutes=0,
+            tzeis_minutes=0,
+        )
+        self.assertEqual(loc.hadlokas_haneiros_minutes, 0)
+        self.assertEqual(loc.tzeis_minutes, 0)
+
 
 class ZmanimTestCase(TestCase):
     """Unit tests for Zmanim."""
