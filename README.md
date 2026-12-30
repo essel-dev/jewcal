@@ -28,7 +28,7 @@ pip install jewcal
 ### Python usage
 
 ```python
-from jewcal import JewCal, Location, Month
+from jewcal import Action, JewCal, Location, Month
 
 # Diaspora (default, no location)
 today = JewCal()
@@ -38,6 +38,8 @@ print(today.is_issur_melacha())  # False
 # From a Jewish date
 pesach = JewCal.from_jewish_date(5782, Month.NISAN, 15)
 print(pesach.jewish_date.gregorian_date)  # 2022-04-16
+print(pesach.is_shabbos(), pesach.is_yomtov(), pesach.is_erev())  # True True False
+print(pesach.events.action == Action.CANDLES)  # True
 
 # Israel with zmanim & local timezone
 jerushalayim = Location(

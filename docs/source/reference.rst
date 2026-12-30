@@ -3,14 +3,14 @@ API Reference
 
 .. currentmodule:: jewcal
 
-The JewCal Class
-----------------
+JewCal Class
+------------
 
 .. autoclass:: JewCal
     :members:
 
-The Jewish Date
-----------------
+JewishDate & Month
+------------------
 
 .. autoclass:: JewishDate
     :members:
@@ -20,14 +20,19 @@ The Jewish Date
    :member-order: bysource
    :undoc-members:
 
-The Events
-----------
+Events & Action
+---------------
 
 .. autoclass:: Events
     :members:
 
-The Zmanim
-----------
+.. autoclass:: Action
+   :members:
+   :member-order: bysource
+   :undoc-members:
+
+Location & Zmanim
+-----------------
 
 .. autoclass:: Location
     :members:
@@ -35,8 +40,8 @@ The Zmanim
 .. autoclass:: Zmanim
     :members:
 
-The CLI
--------
+CLI
+---
 
 Invoke ``jewcal`` from the command line (or ``python -m jewcal``):
 
