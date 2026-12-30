@@ -113,4 +113,4 @@ Tzeis:             20:21 IDT
 
 ## Powered by JewCal
 
-- [`jewcal-web`](https://github.com/essel-dev/jewcal-web) — Hosted web app ([jewcal.app](https://jewcal.app)) and free JSON API ([jewcal.dev](https://jewcal.dev))
+- [`jewcal-web`](https://github.com/essel-dev/jewcal-web) — Hosted web app ([jewcal.app](https://jewcal.app)) and public JSON API ([jewcal.dev](https://jewcal.dev))
