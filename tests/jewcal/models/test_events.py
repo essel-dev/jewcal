@@ -25,7 +25,9 @@ class EventsTestCase(TestCase):
         pesach_2 = Events(0, 1, 16, diaspora=True)
         self.assertIsNone(pesach_2.shabbos)
         self.assertEqual(pesach_2.yomtov, YOMTOV_DIASPORA[1][16].title)
-        self.assertEqual(pesach_2.action, Action.HAVDALAH.value)
+        self.assertEqual(pesach_2.action, Action.HAVDALAH)
+        self.assertEqual(pesach_2.action, 'Havdalah')
+        self.assertIsInstance(pesach_2.action, str)
 
         # Israel
         # 2022, 4, 16

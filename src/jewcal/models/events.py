@@ -33,7 +33,7 @@ class Events:
     yomtov: str | None = field(init=False, default=None)
     """(Erev) Yom Tov definition."""
 
-    action: str | None = field(init=False, default=None)
+    action: Action | None = field(init=False, default=None)
     """The action (`Candles` or `Havdalah`).
 
     If Shabbos and Yom Tov has `Candles` and `Havdalah`, `Candles` has priority.
@@ -74,7 +74,7 @@ class Events:
                     self.action = event.action
                 elif self.action != event.action:
                     # if Shabbos / Yom Tov has Candles / Havdalah, Candles has priority
-                    self.action = Action.CANDLES.value
+                    self.action = Action.CANDLES
 
     def to_dict(self) -> dict[str, str | None]:
         """Get the events as a dictionary.
@@ -85,7 +85,7 @@ class Events:
         return {
             'shabbos': self.shabbos,
             'yomtov': self.yomtov,
-            'action': self.action,
+            'action': self.action.value if self.action is not None else None,
         }
 
     def __str__(self) -> str:

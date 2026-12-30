@@ -89,7 +89,7 @@ class JewCalTestCase(TestCase):
                 'JewCal(jewish_date=JewishDate(year=5782, month=1, day=15, '
                 'gregorian_date=datetime.date(2022, 4, 16)), '
                 "events=Events(shabbos='Shabbos', yomtov='Pesach 1', "
-                "action='Candles'), diaspora=True, zmanim=None)"
+                "action=<Action.CANDLES: 'Candles'>), diaspora=True, zmanim=None)"
             ),
         )
 
@@ -101,7 +101,7 @@ class JewCalTestCase(TestCase):
                 'JewCal(jewish_date=JewishDate(year=5782, month=1, day=15, '
                 'gregorian_date=datetime.date(2022, 4, 16)), '
                 "events=Events(shabbos='Shabbos', yomtov='Pesach 1', "
-                "action='Havdalah'), diaspora=False, zmanim=None)"
+                "action=<Action.HAVDALAH: 'Havdalah'>), diaspora=False, zmanim=None)"
             ),
         )
 

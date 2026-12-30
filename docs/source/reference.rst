@@ -26,6 +26,11 @@ The Events
 .. autoclass:: Events
     :members:
 
+.. autoclass:: Action
+   :members:
+   :member-order: bysource
+   :undoc-members:
+
 The Zmanim
 ----------
 

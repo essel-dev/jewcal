@@ -1,11 +1,21 @@
 Constants
 =========
 
-When there is no Shabbos or Yom Tov event, the corresponding attribute is ``None`` (and ``action`` is ``None`` when neither event has an action).
+:py:class:`~jewcal.Events` attributes and ``action`` are ``None`` when no event applies.
+
+Month
+-----
+
+See :py:class:`~jewcal.Month`.
+
+Action
+------
+
+See :py:class:`~jewcal.Action`.
 
 .. note::
 
-   If Shabbos and Yom Tov overlap with both ``Candles`` and ``Havdalah``, ``Candles`` takes priority.
+   When Shabbos and Yom Tov overlap with both ``Candles`` and ``Havdalah``, ``Candles`` takes priority.
 
 Shabbos
 -------
