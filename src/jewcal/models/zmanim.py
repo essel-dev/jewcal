@@ -19,7 +19,7 @@ MIN_LONGITUDE: Final[int] = -180
 MAX_LONGITUDE: Final[int] = 180
 
 
-@dataclass
+@dataclass(frozen=True)
 class Location:
     """Location and Zmanim configuration."""
 
@@ -80,9 +80,10 @@ class Location:
         if self.tzeis_minutes < 0:
             msg = f'Invalid tzeis_minutes {self.tzeis_minutes}: must be non-negative'
             raise ValueError(msg)
-        self._tzinfo = (
+        tzinfo = (
             ZoneInfo(self.timezone) if isinstance(self.timezone, str) else self.timezone
         )
+        object.__setattr__(self, '_tzinfo', tzinfo)
 
     @property
     def tzinfo(self) -> tz_info:
