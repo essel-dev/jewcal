@@ -53,6 +53,8 @@ requires-python = '>=3.11'
 'Changelog' = 'https://github.com/essel-dev/jewcal/releases'
 'Documentation' = 'https://docs.jewcal.dev/'
 'GitHub' = 'https://github.com/essel-dev/jewcal'
+'JSON API' = 'https://jewcal.dev'
+'Web App' = 'https://jewcal.app'
 
 [project.scripts]
 jewcal = 'jewcal.__main__:main'

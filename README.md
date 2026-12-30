@@ -110,3 +110,7 @@ Tzeis:             20:21 IDT
 
 - [JewCal @ PyPI](https://pypi.org/project/jewcal/)
 - [JewCal Documentation](https://docs.jewcal.dev/)
+
+## Powered by JewCal
+
+- [`jewcal-web`](https://github.com/essel-dev/jewcal-web) — Hosted web app ([jewcal.app](https://jewcal.app)) and free JSON API ([jewcal.dev](https://jewcal.dev))
