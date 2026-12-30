@@ -1,6 +1,8 @@
 """Unit tests for jewcal.models.zmanim."""
 
+from dataclasses import FrozenInstanceError
 from datetime import UTC, date, datetime, timedelta, timezone
+from functools import lru_cache
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -95,6 +97,33 @@ class LocationTestCase(TestCase):
         )
         self.assertEqual(loc.hadlokas_haneiros_minutes, 0)
         self.assertEqual(loc.tzeis_minutes, 0)
+
+    def test_hashable_and_frozen(self) -> None:
+        """Location is immutable, hashable, and works with lru_cache."""
+        loc_a = Location(
+            latitude=31.76904, longitude=35.21633, timezone='Asia/Jerusalem'
+        )
+        loc_b = Location(
+            latitude=31.76904, longitude=35.21633, timezone='Asia/Jerusalem'
+        )
+        self.assertEqual(loc_a, loc_b)
+        self.assertEqual(hash(loc_a), hash(loc_b))
+        self.assertEqual(len({loc_a, loc_b}), 1)
+
+        with self.assertRaises(FrozenInstanceError):
+            loc_a.latitude = 0.0  # type: ignore[misc]
+
+        calls = 0
+
+        @lru_cache(maxsize=4)
+        def cached_lat(loc: Location) -> float:
+            nonlocal calls
+            calls += 1
+            return loc.latitude
+
+        self.assertEqual(cached_lat(loc_a), 31.76904)
+        self.assertEqual(cached_lat(loc_b), 31.76904)
+        self.assertEqual(calls, 1)
 
 
 class ZmanimTestCase(TestCase):
