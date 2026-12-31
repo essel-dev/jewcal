@@ -6,7 +6,7 @@ from datetime import tzinfo as tz_info
 from enum import Enum, unique
 
 from astral import LocationInfo, Observer, SunDirection
-from astral.sun import sun, time_at_elevation
+from astral.sun import sunrise, sunset, time_at_elevation
 
 
 @unique
@@ -55,13 +55,21 @@ class Sun:
     observer: Observer = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Set sunrise and sunset times."""
+        """Set sunrise and sunset times.
+
+        Raises:
+            ValueError: If sunrise or sunset is unavailable on this date.
+        """
         location = LocationInfo('', '', '', self.latitude, self.longitude)
         self.observer = location.observer
 
-        s = sun(self.observer, date=self.date, tzinfo=self.tzinfo)
-
-        self.sunrise, self.sunset = s['sunrise'], s['sunset']
+        # Civil dawn and dusk can be absent even when the sun rises and sets.
+        try:
+            self.sunrise = sunrise(self.observer, date=self.date, tzinfo=self.tzinfo)
+            self.sunset = sunset(self.observer, date=self.date, tzinfo=self.tzinfo)
+        except ValueError as exc:
+            msg = f'Sunrise or sunset is unavailable on {self.date} at this location.'
+            raise ValueError(msg) from exc
 
     def deg_below_horizon(
         self,

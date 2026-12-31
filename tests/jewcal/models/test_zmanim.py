@@ -290,3 +290,32 @@ class ZmanimTestCase(TestCase):
         loc_mins = Location(latitude=lat, longitude=lon, use_tzeis_hakochavim=False)
         zmanim_mins = Zmanim(date(2024, 6, 1), loc_mins)
         self.assertEqual(zmanim_mins.tzeis, zmanim_mins.tzeis_minutes)
+        self.assertEqual(zmanim_mins.tzeis_hakochavim, zmanim_stars.tzeis)
+
+    def test_minutes_without_astronomical_tzeis(self) -> None:
+        """Oslo lacks the 8.5° event and Trondheim also lacks civil dusk."""
+        for lat, lon in ((59.91, 10.75), (63.43, 10.4)):
+            with self.subTest(latitude=lat):
+                location = Location(
+                    lat,
+                    lon,
+                    timezone='Europe/Oslo',
+                    use_tzeis_hakochavim=False,
+                    tzeis_minutes=45,
+                )
+                times = Zmanim(date(2026, 6, 21), location, set_hadlokas_haneiros=True)
+                self.assertLess(times.sunrise, times.sunset)
+                self.assertEqual(times.tzeis, times.sunset + timedelta(minutes=45))
+                self.assertEqual(
+                    times.hadlokas_haneiros,
+                    times.sunset - timedelta(minutes=18),
+                )
+                self.assertIsNone(times.tzeis_hakochavim)
+                self.assertIsNone(times.to_dict()['tzeis_hakochavim'])
+                with self.assertRaisesRegex(ValueError, 'Tzeis Hakochavim'):
+                    times.is_now_after_nightfall(use_tzeis_hakochavim=True)
+
+    def test_unavailable_requested_tzeis(self) -> None:
+        """Do not substitute a fixed offset for a requested solar event."""
+        with self.assertRaisesRegex(ValueError, 'Tzeis Hakochavim'):
+            Zmanim(date(2026, 6, 21), Location(59.91, 10.75, timezone='Europe/Oslo'))

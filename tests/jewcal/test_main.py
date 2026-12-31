@@ -124,6 +124,17 @@ class MainTestCase(TestCase):
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn("Invalid timezone: 'IDT'", err.getvalue())
 
+    def test_main_polar_day(self) -> None:
+        """Report a missing sunrise as a CLI error without a traceback."""
+        with (
+            patch.object(sys, 'stderr', StringIO()) as err,
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            main(['--date', '2026-06-21', '--lat', '78.22', '--lon', '15.65'])
+
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('Sunrise or sunset is unavailable on 2026-06-21', err.getvalue())
+
     def test_main_invalid_jewish_date_format(self) -> None:
         """Test malformed --jewish-date exits with error."""
         with (

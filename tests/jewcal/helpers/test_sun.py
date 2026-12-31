@@ -21,6 +21,11 @@ class SunTestCase(TestCase):
         self.assertEqual(expected_sunrise, sun.sunrise)
         self.assertEqual(expected_sunset, sun.sunset)
 
+    def test_polar_night(self) -> None:
+        """Report the date when sunrise and sunset are unavailable."""
+        with self.assertRaisesRegex(ValueError, 'Sunrise or sunset.*2026-12-21'):
+            Sun(date(2026, 12, 21), 78.22, 15.65)
+
     def test_deg_below_horizon(self) -> None:
         """Test the sun at degrees below the horizon."""
         expected_tzeis_hakochavim = datetime(
