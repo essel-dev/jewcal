@@ -13,6 +13,15 @@ from zoneinfo import ZoneInfoNotFoundError
 
 from jewcal import JewCal, Location
 
+_WEEKDAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
+
+
+class _HelpFormatter(argparse.HelpFormatter):
+    """Help formatter with a wider option column so long flags stay on one line."""
+
+    def __init__(self, prog: str) -> None:
+        super().__init__(prog, max_help_position=28)
+
 
 def _build_parser() -> argparse.ArgumentParser:
     """Build the command-line argument parser.
@@ -23,9 +32,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog='jewcal',
         description=(
-            'Jewish (Hebrew) calendar: dates, Shabbos & Yom Tov, '
+            'Jewish (Hebrew) calendar with dates, Shabbos & Yom Tov, '
             'Issur Melacha, and zmanim.'
         ),
+        formatter_class=_HelpFormatter,
         add_help=False,
     )
     parser.add_argument(
@@ -66,6 +76,23 @@ def _build_parser() -> argparse.ArgumentParser:
         help='IANA timezone name for zmanim (default: UTC).',
     )
     parser.add_argument(
+        '--hadlokas-minutes',
+        type=int,
+        metavar='MIN',
+        help='Minutes before sunset for candle lighting (default: 18).',
+    )
+    parser.add_argument(
+        '--tzeis-minutes',
+        type=int,
+        metavar='MIN',
+        help='Minutes after sunset for tzeis (default: 72).',
+    )
+    parser.add_argument(
+        '--use-tzeis-minutes',
+        action='store_true',
+        help='Use fixed minutes after sunset instead of 3 stars for nightfall.',
+    )
+    parser.add_argument(
         '--json',
         action='store_true',
         dest='as_json',
@@ -101,43 +128,65 @@ def _parse_jewish_date(raw: str) -> tuple[int, int, int]:
 
 def _resolve_location(
     parser: argparse.ArgumentParser,
-    lat: float | None,
-    lon: float | None,
-    timezone: str | None,
+    args: argparse.Namespace,
 ) -> Location | None:
     """Build a Location from CLI arguments if coordinates are provided.
 
     Args:
         parser: ArgumentParser used to report invalid flag combinations.
-        lat: Latitude in degrees, or None.
-        lon: Longitude in degrees, or None.
-        timezone: IANA timezone name, or None.
+        args: Parsed CLI arguments.
 
     Returns:
         Location instance, or None if neither lat nor lon was provided.
     """
+    lat, lon = args.lat, args.lon
     if (lat is None) != (lon is None):
         parser.error('--lat and --lon must be provided together.')
     if lat is None or lon is None:
-        if timezone is not None:
-            parser.error('--tz requires --lat and --lon.')
+        for flag, value in (
+            ('--tz', args.tz),
+            ('--hadlokas-minutes', args.hadlokas_minutes),
+            ('--tzeis-minutes', args.tzeis_minutes),
+            ('--use-tzeis-minutes', args.use_tzeis_minutes or None),
+        ):
+            if value is not None:
+                parser.error(f'{flag} requires --lat and --lon.')
         return None
     try:
-        return Location(latitude=lat, longitude=lon, timezone=timezone or 'UTC')
+        return Location(
+            latitude=lat,
+            longitude=lon,
+            timezone=args.tz or 'UTC',
+            use_tzeis_hakochavim=not args.use_tzeis_minutes,
+            **(
+                {'hadlokas_haneiros_minutes': args.hadlokas_minutes}
+                if args.hadlokas_minutes is not None
+                else {}
+            ),
+            **(
+                {'tzeis_minutes': args.tzeis_minutes}
+                if args.tzeis_minutes is not None
+                else {}
+            ),
+        )
     except ZoneInfoNotFoundError:
-        return parser.error(f'Invalid timezone: {timezone!r}')
+        return parser.error(f'Invalid timezone: {args.tz!r}')
+    except ValueError as exc:
+        return parser.error(str(exc))
 
 
-def _format_output(jewcal: JewCal) -> str:
+def _format_output(jewcal: JewCal, location: Location | None = None) -> str:
     """Format a JewCal instance as a human-readable CLI summary.
 
     Args:
         jewcal: JewCal instance to format.
+        location: Optional Location used to label custom minute offsets.
 
     Returns:
         Multi-line human-readable summary string.
     """
-    date_info = str(jewcal.jewish_date.gregorian_date)
+    gdate = jewcal.jewish_date.gregorian_date
+    date_info = f'{_WEEKDAYS[gdate.weekday()]}, {gdate}'
     if jewcal.is_after_nightfall():
         date_info = f'{date_info}, after nightfall'
 
@@ -158,25 +207,31 @@ def _format_output(jewcal: JewCal) -> str:
         f'Issur Melacha: {issur_text}',
     ]
 
-    if jewcal.zmanim is not None:
+    if jewcal.zmanim is not None and location is not None:
         fmt = '%H:%M %Z'
-        lines.append('')
-        lines.append(f'Sunrise:           {jewcal.zmanim.sunrise.strftime(fmt)}')
-        lines.append(f'Plag Hamincha:     {jewcal.zmanim.plag_hamincha.strftime(fmt)}')
-        if jewcal.zmanim.hadlokas_haneiros is not None:
-            lines.append(
-                f'Hadlokas Haneiros: {jewcal.zmanim.hadlokas_haneiros.strftime(fmt)}',
-            )
-        lines.append(f'Sunset:            {jewcal.zmanim.sunset.strftime(fmt)}')
         tzeis_stars = (
             jewcal.zmanim.tzeis_hakochavim.strftime(fmt)
             if jewcal.zmanim.tzeis_hakochavim is not None
             else 'N/A'
         )
-        lines.append(f'Tzeis (3 stars):   {tzeis_stars}')
-        lines.append(
-            f'Tzeis (72m):       {jewcal.zmanim.tzeis_minutes.strftime(fmt)}',
-        )
+        zman_rows = [
+            ('Sunrise:', jewcal.zmanim.sunrise.strftime(fmt)),
+            ('Plag Hamincha:', jewcal.zmanim.plag_hamincha.strftime(fmt)),
+            *(
+                [('Hadlokas Haneiros:', jewcal.zmanim.hadlokas_haneiros.strftime(fmt))]
+                if jewcal.zmanim.hadlokas_haneiros is not None
+                else []
+            ),
+            ('Sunset:', jewcal.zmanim.sunset.strftime(fmt)),
+            ('Tzeis (3 stars):', tzeis_stars),
+            (
+                f'Tzeis ({location.tzeis_minutes}m):',
+                jewcal.zmanim.tzeis_minutes.strftime(fmt),
+            ),
+        ]
+        width = max(len(label) for label, _ in zman_rows) + 1
+        lines.append('')
+        lines.extend(f'{label:<{width}}{val}' for label, val in zman_rows)
 
     return '\n'.join(lines)
 
@@ -190,7 +245,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = _build_parser()
     args = parser.parse_args(argv)
 
-    location = _resolve_location(parser, args.lat, args.lon, args.tz)
+    location = _resolve_location(parser, args)
     diaspora = not args.israel
 
     try:
@@ -216,7 +271,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(json.dumps(jewcal.to_dict(), indent=2))
         return
 
-    print(_format_output(jewcal))
+    print(_format_output(jewcal, location))
 
 
 if __name__ == '__main__':  # pragma: no cover

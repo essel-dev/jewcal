@@ -96,19 +96,19 @@ jewcal --date 2024-05-31
 jewcal --jewish-date 5782-1-15 --israel
 
 # Israel with zmanim and local timezone (add --json for JSON output)
-jewcal --date 2024-05-31 --israel --lat 31.76904 --lon 35.21633 --tz Asia/Jerusalem
+jewcal --date 2024-05-31 --israel --lat 31.76904 --lon 35.21633 --tz Asia/Jerusalem --hadlokas-minutes 40
 ```
 
 Example output:
 
 ```console
-23 Iyar 5784 (2024-05-31)
+23 Iyar 5784 (Fri, 2024-05-31)
 Events: Erev Shabbos (Candles)
 Issur Melacha: No
 
 Sunrise:           05:34 IDT
 Plag Hamincha:     18:11 IDT
-Hadlokas Haneiros: 19:21 IDT
+Hadlokas Haneiros: 18:59 IDT
 Sunset:            19:39 IDT
 Tzeis (3 stars):   20:21 IDT
 Tzeis (72m):       20:51 IDT
