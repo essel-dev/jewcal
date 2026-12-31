@@ -125,6 +125,12 @@ class JewCalTestCase(TestCase):
                 },
                 'diaspora': True,
                 'zmanim': None,
+                'is_erev': True,
+                'is_shabbos': False,
+                'is_yomtov': False,
+                'is_issur_melacha': False,
+                'is_issur_melacha_now': None,
+                'is_after_nightfall': None,
             },
         )
 
@@ -379,3 +385,78 @@ class JewCalTestCase(TestCase):
             r'Invalid year 3761: must be 3762 or later',
         ):
             JewCal.from_jewish_date(3761, 7, 1)
+
+
+class JewCalStatusTestCase(TestCase):
+    """Test status helpers and `to_dict()` status flags on `JewCal`."""
+
+    @patch('src.jewcal.models.zmanim.datetime_now', autospec=True)
+    @patch('src.jewcal.models.zmanim.date_today', autospec=True)
+    @patch('src.jewcal.core.date_today', autospec=True)
+    def test_is_after_nightfall(
+        self,
+        mock_core_today: Mock,
+        mock_zmanim_today: Mock,
+        mock_now: Mock,
+    ) -> None:
+        """Test `is_after_nightfall` for live vs explicit dates and without location."""
+        antwerp = Location(latitude=51.22047, longitude=4.40026)
+        friday = date(2024, 5, 31)
+        mock_core_today.return_value = friday
+        mock_zmanim_today.return_value = friday
+
+        # Without location or with explicit date: always False
+        self.assertFalse(JewCal().is_after_nightfall())
+        self.assertFalse(JewCal(friday, location=antwerp).is_after_nightfall())
+
+        # Before nightfall (17:00 UTC on 2024-05-31; tzeis ~20:58 UTC)
+        mock_now.return_value = datetime(2024, 5, 31, 17, 0, tzinfo=UTC)
+        before = JewCal(location=antwerp)
+        self.assertFalse(before.is_after_nightfall())
+        self.assertEqual(before.jewish_date.gregorian_date, friday)
+
+        # After nightfall (23:30 UTC on 2024-05-31) -> rolls over to 2024-06-01
+        mock_now.return_value = datetime(2024, 5, 31, 23, 30, tzinfo=UTC)
+        after = JewCal(location=antwerp)
+        self.assertTrue(after.is_after_nightfall())
+        self.assertEqual(after.jewish_date.gregorian_date, date(2024, 6, 1))
+
+    @patch('src.jewcal.models.zmanim.datetime_now', autospec=True)
+    @patch('src.jewcal.core.datetime_now', autospec=True)
+    @patch('src.jewcal.models.zmanim.date_today', autospec=True)
+    @patch('src.jewcal.core.date_today', autospec=True)
+    def test_to_dict_status(
+        self,
+        mock_core_today: Mock,
+        mock_zmanim_today: Mock,
+        mock_core_now: Mock,
+        mock_zmanim_now: Mock,
+    ) -> None:
+        """Test `to_dict()` status flags for explicit and live dates."""
+        antwerp = Location(latitude=51.22047, longitude=4.40026)
+        friday = date(2024, 5, 31)
+        mock_core_today.return_value = friday
+        mock_zmanim_today.return_value = friday
+
+        # Explicit date: live-only fields are None
+        explicit = JewCal(friday, location=antwerp)
+        explicit_status = explicit.to_dict()
+        self.assertTrue(explicit_status['is_erev'])
+        self.assertFalse(explicit_status['is_shabbos'])
+        self.assertFalse(explicit_status['is_yomtov'])
+        self.assertFalse(explicit_status['is_issur_melacha'])
+        self.assertIsNone(explicit_status['is_issur_melacha_now'])
+        self.assertIsNone(explicit_status['is_after_nightfall'])
+
+        # Live date with location after nightfall -> rolled over to Shabbos
+        after_tzeis = datetime(2024, 5, 31, 23, 30, tzinfo=UTC)
+        mock_zmanim_now.return_value = after_tzeis
+        mock_core_now.return_value = after_tzeis
+        live = JewCal(location=antwerp)
+        live_status = live.to_dict()
+        self.assertFalse(live_status['is_erev'])
+        self.assertTrue(live_status['is_shabbos'])
+        self.assertFalse(live_status['is_yomtov'])
+        self.assertTrue(live_status['is_issur_melacha'])
+        self.assertTrue(live_status['is_issur_melacha_now'])
+        self.assertTrue(live_status['is_after_nightfall'])
