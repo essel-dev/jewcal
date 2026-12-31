@@ -41,7 +41,7 @@ class MainTestCase(TestCase):
             main(['--jewish-date', '5782-1-15', '--israel'])
 
         text = output.getvalue()
-        self.assertIn('15 Nisan 5782 (2022-04-16)', text)
+        self.assertIn('15 Nisan 5782 (Sat, 2022-04-16)', text)
         self.assertIn('Events: Shabbos, Pesach 1 (Havdalah)', text)
         self.assertIn('Issur Melacha: Yes', text)
 
@@ -63,7 +63,7 @@ class MainTestCase(TestCase):
             )
 
         text = output.getvalue()
-        self.assertIn('23 Iyar 5784 (2024-05-31)', text)
+        self.assertIn('23 Iyar 5784 (Fri, 2024-05-31)', text)
         self.assertIn('Events: Erev Shabbos (Candles)', text)
         self.assertIn('Hadlokas Haneiros:', text)
         self.assertIn('IDT', text)
@@ -179,7 +179,7 @@ class MainTestCase(TestCase):
         with patch.object(sys, 'stdout', StringIO()) as output:
             main(['--lat', '51.22047', '--lon', '4.40026'])
         text = output.getvalue()
-        self.assertIn('(2024-06-01, after nightfall)', text)
+        self.assertIn('(Sat, 2024-06-01, after nightfall)', text)
         self.assertIn('Issur Melacha: Yes\n', text)
 
     def test_main_polar_day_errors(self) -> None:
@@ -203,3 +203,44 @@ class MainTestCase(TestCase):
 
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn('Cannot calculate sunrise/sunset', err.getvalue())
+
+    def test_main_custom_hadlokas_and_tzeis_minutes(self) -> None:
+        """Test --hadlokas-minutes and --tzeis-minutes flags."""
+        with patch.object(sys, 'stdout', StringIO()) as output:
+            main(
+                [
+                    '--date',
+                    '2024-05-31',
+                    '--israel',
+                    '--lat',
+                    '31.76904',
+                    '--lon',
+                    '35.21633',
+                    '--tz',
+                    'Asia/Jerusalem',
+                    '--hadlokas-minutes',
+                    '40',
+                    '--tzeis-minutes',
+                    '50',
+                    '--use-tzeis-minutes',
+                ]
+            )
+        text = output.getvalue()
+        self.assertIn('Hadlokas Haneiros: 18:59 IDT', text)
+        self.assertIn('Tzeis (50m):       20:29 IDT', text)
+
+        with (
+            patch.object(sys, 'stderr', StringIO()) as err,
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            main(['--use-tzeis-minutes'])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('--use-tzeis-minutes requires --lat and --lon', err.getvalue())
+
+        with (
+            patch.object(sys, 'stderr', StringIO()) as err,
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            main(['--lat', '31.76904', '--lon', '35.21633', '--hadlokas-minutes', '-1'])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('Invalid hadlokas_haneiros_minutes', err.getvalue())
