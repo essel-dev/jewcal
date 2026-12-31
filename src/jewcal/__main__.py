@@ -168,7 +168,15 @@ def _format_output(jewcal: JewCal) -> str:
                 f'Hadlokas Haneiros: {jewcal.zmanim.hadlokas_haneiros.strftime(fmt)}',
             )
         lines.append(f'Sunset:            {jewcal.zmanim.sunset.strftime(fmt)}')
-        lines.append(f'Tzeis:             {jewcal.zmanim.tzeis.strftime(fmt)}')
+        tzeis_stars = (
+            jewcal.zmanim.tzeis_hakochavim.strftime(fmt)
+            if jewcal.zmanim.tzeis_hakochavim is not None
+            else 'N/A'
+        )
+        lines.append(f'Tzeis (3 stars):   {tzeis_stars}')
+        lines.append(
+            f'Tzeis (72m):       {jewcal.zmanim.tzeis_minutes.strftime(fmt)}',
+        )
 
     return '\n'.join(lines)
 
@@ -185,8 +193,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     location = _resolve_location(parser, args.lat, args.lon, args.tz)
     diaspora = not args.israel
 
-    if args.jewish_date is not None:
-        try:
+    try:
+        if args.jewish_date is not None:
             year, month, day = _parse_jewish_date(args.jewish_date)
             jewcal = JewCal.from_jewish_date(
                 year,
@@ -195,14 +203,14 @@ def main(argv: Sequence[str] | None = None) -> None:
                 location=location,
                 diaspora=diaspora,
             )
-        except ValueError as exc:
-            parser.error(str(exc))
-    else:
-        jewcal = JewCal(
-            gregorian_date=args.date,
-            location=location,
-            diaspora=diaspora,
-        )
+        else:
+            jewcal = JewCal(
+                gregorian_date=args.date,
+                location=location,
+                diaspora=diaspora,
+            )
+    except ValueError as exc:
+        parser.error(str(exc))
 
     if args.as_json:
         print(json.dumps(jewcal.to_dict(), indent=2))

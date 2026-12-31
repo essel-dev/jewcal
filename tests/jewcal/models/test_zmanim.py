@@ -290,3 +290,41 @@ class ZmanimTestCase(TestCase):
         loc_mins = Location(latitude=lat, longitude=lon, use_tzeis_hakochavim=False)
         zmanim_mins = Zmanim(date(2024, 6, 1), loc_mins)
         self.assertEqual(zmanim_mins.tzeis, zmanim_mins.tzeis_minutes)
+
+    def test_high_latitude_summer(self) -> None:
+        """High latitudes with sunrise/sunset but no -8.5 deg tzeis work cleanly."""
+        solstice = date(2026, 6, 21)
+
+        # Oslo: sunrise & sunset exist, but sun never reaches -8.5 deg
+        oslo_mins = Location(
+            latitude=59.91,
+            longitude=10.75,
+            timezone='Europe/Oslo',
+            use_tzeis_hakochavim=False,
+        )
+        zmanim = Zmanim(solstice, oslo_mins, set_hadlokas_haneiros=True)
+        self.assertIsNone(zmanim.tzeis_hakochavim)
+        self.assertEqual(zmanim.tzeis, zmanim.tzeis_minutes)
+        self.assertIsNone(zmanim.to_dict()['tzeis_hakochavim'])
+        self.assertIsNotNone(zmanim.hadlokas_haneiros)
+
+        # Oslo with use_tzeis_hakochavim=True falls back to tzeis_minutes
+        oslo_stars = Location(
+            latitude=59.91,
+            longitude=10.75,
+            timezone='Europe/Oslo',
+            use_tzeis_hakochavim=True,
+        )
+        zmanim_stars = Zmanim(solstice, oslo_stars)
+        self.assertIsNone(zmanim_stars.tzeis_hakochavim)
+        self.assertEqual(zmanim_stars.tzeis, zmanim_stars.tzeis_minutes)
+
+        # Longyearbyen (polar day): no sunrise/sunset -> clear ValueError
+        longyearbyen = Location(
+            latitude=78.22,
+            longitude=15.65,
+            timezone='Arctic/Longyearbyen',
+            use_tzeis_hakochavim=False,
+        )
+        with self.assertRaisesRegex(ValueError, 'Cannot calculate sunrise/sunset'):
+            Zmanim(solstice, longyearbyen)

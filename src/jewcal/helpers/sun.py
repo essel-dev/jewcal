@@ -6,7 +6,7 @@ from datetime import tzinfo as tz_info
 from enum import Enum, unique
 
 from astral import LocationInfo, Observer, SunDirection
-from astral.sun import sun, time_at_elevation
+from astral.sun import sunrise, sunset, time_at_elevation
 
 
 @unique
@@ -55,13 +55,24 @@ class Sun:
     observer: Observer = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Set sunrise and sunset times."""
+        """Set sunrise and sunset times.
+
+        Raises:
+            ValueError: If sunrise or sunset cannot be calculated for this
+                location and date (e.g. polar day or polar night).
+        """
         location = LocationInfo('', '', '', self.latitude, self.longitude)
         self.observer = location.observer
 
-        s = sun(self.observer, date=self.date, tzinfo=self.tzinfo)
-
-        self.sunrise, self.sunset = s['sunrise'], s['sunset']
+        try:
+            self.sunrise = sunrise(self.observer, date=self.date, tzinfo=self.tzinfo)
+            self.sunset = sunset(self.observer, date=self.date, tzinfo=self.tzinfo)
+        except ValueError as exc:
+            msg = (
+                f'Cannot calculate sunrise/sunset for '
+                f'({self.latitude}, {self.longitude}) on {self.date}'
+            )
+            raise ValueError(msg) from exc
 
     def deg_below_horizon(
         self,

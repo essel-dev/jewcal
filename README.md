@@ -110,7 +110,8 @@ Sunrise:           05:34 IDT
 Plag Hamincha:     18:11 IDT
 Hadlokas Haneiros: 19:21 IDT
 Sunset:            19:39 IDT
-Tzeis:             20:21 IDT
+Tzeis (3 stars):   20:21 IDT
+Tzeis (72m):       20:51 IDT
 ```
 
 <!-- include_quickstart_end -->

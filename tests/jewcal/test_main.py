@@ -181,3 +181,25 @@ class MainTestCase(TestCase):
         text = output.getvalue()
         self.assertIn('(2024-06-01, after nightfall)', text)
         self.assertIn('Issur Melacha: Yes\n', text)
+
+    def test_main_polar_day_errors(self) -> None:
+        """Test polar day location exits with a clean CLI error."""
+        with (
+            patch.object(sys, 'stderr', StringIO()) as err,
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            main(
+                [
+                    '--lat',
+                    '78.22',
+                    '--lon',
+                    '15.65',
+                    '--tz',
+                    'Arctic/Longyearbyen',
+                    '--date',
+                    '2026-06-21',
+                ]
+            )
+
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('Cannot calculate sunrise/sunset', err.getvalue())
