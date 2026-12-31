@@ -120,8 +120,8 @@ class Zmanim:
     hadlokas_haneiros: datetime | None = field(init=False, default=None)
     """Hadlokas Haneiros at minutes before sunset."""
 
-    tzeis_hakochavim: datetime = field(init=False)
-    """Nightfall at 8.5 degrees below the horizon."""
+    tzeis_hakochavim: datetime | None = field(init=False, default=None)
+    """Nightfall at 8.5 degrees below the horizon, or `None` if unavailable."""
 
     tzeis_minutes: datetime = field(init=False)
     """Nightfall at minutes after sunset."""
@@ -133,14 +133,12 @@ class Zmanim:
         """Get the configured Tzeis (nightfall) time.
 
         Returns:
-            `tzeis_hakochavim` if `Location.use_tzeis_hakochavim` is `True`,
-            otherwise `tzeis_minutes`.
+            `tzeis_hakochavim` if `Location.use_tzeis_hakochavim` is `True` and
+            available, otherwise `tzeis_minutes`.
         """
-        return (
-            self.tzeis_hakochavim
-            if self._location.use_tzeis_hakochavim
-            else self.tzeis_minutes
-        )
+        if self._location.use_tzeis_hakochavim and self.tzeis_hakochavim is not None:
+            return self.tzeis_hakochavim
+        return self.tzeis_minutes
 
     def __post_init__(
         self,
@@ -171,13 +169,16 @@ class Zmanim:
         hadlokas_haneiros = (
             self.hadlokas_haneiros.isoformat() if self.hadlokas_haneiros else None
         )
+        tzeis_hakochavim = (
+            self.tzeis_hakochavim.isoformat() if self.tzeis_hakochavim else None
+        )
 
         return {
             'sunrise': self.sunrise.isoformat(),
             'sunset': self.sunset.isoformat(),
             'plag_hamincha': self.plag_hamincha.isoformat(),
             'hadlokas_haneiros': hadlokas_haneiros,
-            'tzeis_hakochavim': self.tzeis_hakochavim.isoformat(),
+            'tzeis_hakochavim': tzeis_hakochavim,
             'tzeis_minutes': self.tzeis_minutes.isoformat(),
         }
 
@@ -202,7 +203,13 @@ class Zmanim:
         sun = Sun(gregorian_date, lat, lon, tzinfo=location.tzinfo)
         sunrise, sunset = sun.sunrise, sun.sunset
 
-        tzeis_hakochavim = sun.deg_below_horizon(TZEIS_HAKOCHAVIM, SunEvent.SET)
+        try:
+            tzeis_hakochavim: datetime | None = sun.deg_below_horizon(
+                TZEIS_HAKOCHAVIM,
+                SunEvent.SET,
+            )
+        except ValueError:
+            tzeis_hakochavim = None
         tzeis_minutes = sunset + timedelta(minutes=location.tzeis_minutes)
 
         halachic_hour = (sunset - sunrise) / HALACHIC_HOURS
@@ -232,7 +239,9 @@ class Zmanim:
             `True` is it after nightfall, `False` otherwise.
         """
         nightfall_time = (
-            self.tzeis_hakochavim if use_tzeis_hakochavim else self.tzeis_minutes
+            self.tzeis_hakochavim
+            if use_tzeis_hakochavim and self.tzeis_hakochavim is not None
+            else self.tzeis_minutes
         )
 
         return bool(
