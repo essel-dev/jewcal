@@ -215,34 +215,43 @@ class Zmanim:
         halachic_hour = (sunset - sunrise) / HALACHIC_HOURS
         plag = sunrise + halachic_hour * PLAG_HAMINCHA
 
-        neiros = None
-        if set_hadlokas_haneiros:
-            neiros = sunset - timedelta(minutes=location.hadlokas_haneiros_minutes)
-
         self.sunrise = sunrise
         self.sunset = sunset
         self.plag_hamincha = plag
-        self.hadlokas_haneiros = neiros
+        self.hadlokas_haneiros = None
+        if set_hadlokas_haneiros:
+            self._set_hadlokas_haneiros()
         self.tzeis_hakochavim = tzeis_hakochavim
         self.tzeis_minutes = tzeis_minutes
 
-    def is_now_after_nightfall(self, *, use_tzeis_hakochavim: bool) -> bool:
+    def _set_hadlokas_haneiros(self) -> None:
+        """Set Hadlokas Haneiros based on `Location.hadlokas_haneiros_minutes`."""
+        self.hadlokas_haneiros = self.sunset - timedelta(
+            minutes=self._location.hadlokas_haneiros_minutes,
+        )
+
+    def is_now_after_nightfall(
+        self,
+        *,
+        use_tzeis_hakochavim: bool | None = None,
+    ) -> bool:
         """Is now after nightfall.
 
         If the date is today, check if `datetime.now` is after nightfall.
 
         Args:
-            use_tzeis_hakochavim: `True` to use :py:attr:`tzeis_hakochavim`, `False`
-                to use :py:attr:`tzeis_minutes` for nightfall.
+            use_tzeis_hakochavim: Optional override for `Location.use_tzeis_hakochavim`.
+                Uses :py:attr:`tzeis` when omitted.
 
         Returns:
-            `True` is it after nightfall, `False` otherwise.
+            `True` if it is after nightfall, `False` otherwise.
         """
-        nightfall_time = (
-            self.tzeis_hakochavim
-            if use_tzeis_hakochavim and self.tzeis_hakochavim is not None
-            else self.tzeis_minutes
-        )
+        if use_tzeis_hakochavim is None:
+            nightfall_time = self.tzeis
+        elif use_tzeis_hakochavim and self.tzeis_hakochavim is not None:
+            nightfall_time = self.tzeis_hakochavim
+        else:
+            nightfall_time = self.tzeis_minutes
 
         return bool(
             nightfall_time.date() == date_today(self._location.tzinfo)
