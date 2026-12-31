@@ -1,5 +1,7 @@
 # Contributing
 
+Bug reports, feature ideas, and questions are always welcome via [GitHub Issues](https://github.com/essel-dev/jewcal/issues). This project is open source but maintained solo, so external pull requests are not accepted.
+
 ## Local Development
 
 ### Install
