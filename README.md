@@ -50,6 +50,7 @@ jerushalayim = Location(
 )
 jewcal = JewCal(diaspora=False, location=jerushalayim)
 print(jewcal.is_issur_melacha_now())  # True after candle lighting
+print(jewcal.is_after_nightfall())  # True after nightfall (switched to next day)
 print(jewcal.to_dict())
 ```
 
@@ -75,6 +76,12 @@ Example `to_dict()` output:
         'tzeis_hakochavim': '2024-05-31T20:21:11.859783+03:00',
         'tzeis_minutes': '2024-05-31T20:51:12.468117+03:00',
     },
+    'is_erev': True,
+    'is_shabbos': False,
+    'is_yomtov': False,
+    'is_issur_melacha': False,
+    'is_issur_melacha_now': False,
+    'is_after_nightfall': False,
 }
 ```
 

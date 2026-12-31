@@ -52,7 +52,13 @@ True
                  'gregorian_date': '2022-04-17'},
  'events': {'shabbos': None, 'yomtov': 'Pesach 2', 'action': 'Havdalah'},
  'diaspora': True,
- 'zmanim': None}
+ 'zmanim': None,
+ 'is_erev': False,
+ 'is_shabbos': False,
+ 'is_yomtov': True,
+ 'is_issur_melacha': True,
+ 'is_issur_melacha_now': None,
+ 'is_after_nightfall': None}
 
 
 Israel
@@ -162,14 +168,21 @@ class JewCal:
         gregorian = gregorian_date or today
 
         self._zmanim = None
+        self._is_after_nightfall: bool | None = None
         if location:
             self._zmanim = Zmanim(gregorian, location, set_hadlokas_haneiros=True)
 
-            if gregorian_date is None and self._zmanim.is_now_after_nightfall(
-                use_tzeis_hakochavim=location.use_tzeis_hakochavim,
-            ):
-                gregorian += timedelta(days=1)
-                self._zmanim = Zmanim(gregorian, location, set_hadlokas_haneiros=True)
+            if gregorian_date is None:
+                self._is_after_nightfall = self._zmanim.is_now_after_nightfall(
+                    use_tzeis_hakochavim=location.use_tzeis_hakochavim,
+                )
+                if self._is_after_nightfall:
+                    gregorian += timedelta(days=1)
+                    self._zmanim = Zmanim(
+                        gregorian,
+                        location,
+                        set_hadlokas_haneiros=True,
+                    )
 
         absdate = gregorian_to_absdate(gregorian.year, gregorian.month, gregorian.day)
         year, month, day = absdate_to_jewish(absdate)
@@ -265,16 +278,26 @@ class JewCal:
         return self._zmanim
 
     def to_dict(self) -> dict[str, object]:
-        """Get the Jewish date, events and zmanim as a dictionary.
+        """Get the Jewish date, events, zmanim, and boolean flags as a dictionary.
+
+        `is_issur_melacha_now` and `is_after_nightfall` are `None` when an explicit
+        date is given or `location` is not set.
 
         Returns:
             A JSON-serializable dictionary representation of the `JewCal` object.
         """
+        is_live = self._is_after_nightfall is not None
         return {
             'jewish_date': self._jewish_date.to_dict(),
             'events': self._events.to_dict(),
             'diaspora': self._diaspora,
             'zmanim': self._zmanim.to_dict() if self._zmanim else None,
+            'is_erev': self.is_erev(),
+            'is_shabbos': self.is_shabbos(),
+            'is_yomtov': self.is_yomtov(),
+            'is_issur_melacha': self.is_issur_melacha(),
+            'is_issur_melacha_now': (self.is_issur_melacha_now() if is_live else None),
+            'is_after_nightfall': self._is_after_nightfall,
         }
 
     def __str__(self) -> str:
@@ -397,3 +420,15 @@ class JewCal:
         )
         now = datetime_now(self._zmanim.tzeis.tzinfo or UTC)
         return start <= now <= self._zmanim.tzeis
+
+    def is_after_nightfall(self) -> bool:
+        """Did today roll over to the next Jewish date after nightfall.
+
+        Returns `True` only when created for today (no explicit Gregorian or
+        Jewish date), `location` is set, and the current time was past nightfall
+        (according to `Location.use_tzeis_hakochavim`).
+
+        Returns:
+            `True` if the date rolled over after nightfall, `False` otherwise.
+        """
+        return bool(self._is_after_nightfall)

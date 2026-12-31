@@ -137,14 +137,25 @@ def _format_output(jewcal: JewCal) -> str:
     Returns:
         Multi-line human-readable summary string.
     """
+    date_info = str(jewcal.jewish_date.gregorian_date)
+    if jewcal.is_after_nightfall():
+        date_info = f'{date_info}, after nightfall'
+
     events_text = str(jewcal.events) or 'None'
     if jewcal.events.action:
         events_text = f'{events_text} ({jewcal.events.action})'
 
+    if jewcal.is_issur_melacha():
+        issur_text = 'Yes'
+    elif jewcal.is_issur_melacha_now():
+        issur_text = 'Yes (now)'
+    else:
+        issur_text = 'No'
+
     lines = [
-        f'{jewcal.jewish_date!s} ({jewcal.jewish_date.gregorian_date})',
+        f'{jewcal.jewish_date!s} ({date_info})',
         f'Events: {events_text}',
-        f'Issur Melacha: {"Yes" if jewcal.is_issur_melacha() else "No"}',
+        f'Issur Melacha: {issur_text}',
     ]
 
     if jewcal.zmanim is not None:

@@ -2,9 +2,10 @@
 
 import json
 import sys
+from datetime import UTC, date, datetime
 from io import StringIO
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from src.jewcal.__main__ import main
 
@@ -144,3 +145,39 @@ class MainTestCase(TestCase):
 
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn('Invalid month 13', err.getvalue())
+
+    @patch('jewcal.models.zmanim.datetime_now', autospec=True)
+    @patch('jewcal.core.datetime_now', autospec=True)
+    @patch('jewcal.models.zmanim.date_today', autospec=True)
+    @patch('jewcal.core.date_today', autospec=True)
+    def test_main_live_after_nightfall_and_issur_now(
+        self,
+        mock_core_today: Mock,
+        mock_zmanim_today: Mock,
+        mock_core_now: Mock,
+        mock_zmanim_now: Mock,
+    ) -> None:
+        """Test CLI output for Erev Shabbos after candles and after nightfall."""
+        friday = date(2024, 5, 31)
+        mock_core_today.return_value = friday
+        mock_zmanim_today.return_value = friday
+
+        # Antwerp Erev Shabbos: candles ~19:29 UTC, tzeis ~20:58 UTC
+        after_candles = datetime(2024, 5, 31, 20, 0, tzinfo=UTC)
+        mock_core_now.return_value = after_candles
+        mock_zmanim_now.return_value = after_candles
+        with patch.object(sys, 'stdout', StringIO()) as output:
+            main(['--lat', '51.22047', '--lon', '4.40026'])
+        text = output.getvalue()
+        self.assertIn('Issur Melacha: Yes (now)', text)
+        self.assertNotIn('after nightfall', text)
+
+        # After nightfall -> rolled over to Shabbos
+        after_tzeis = datetime(2024, 5, 31, 23, 30, tzinfo=UTC)
+        mock_core_now.return_value = after_tzeis
+        mock_zmanim_now.return_value = after_tzeis
+        with patch.object(sys, 'stdout', StringIO()) as output:
+            main(['--lat', '51.22047', '--lon', '4.40026'])
+        text = output.getvalue()
+        self.assertIn('(2024-06-01, after nightfall)', text)
+        self.assertIn('Issur Melacha: Yes\n', text)
