@@ -2,7 +2,7 @@
 
 [![Tests Status](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/tests.yml)
 [![PyPI Status](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml/badge.svg)](https://github.com/essel-dev/jewcal/actions/workflows/pypi.yml)
-[![Documentation Status](https://readthedocs.org/projects/jewcal/badge/?version=latest)](https://docs.jewcal.dev/en/latest/?badge=latest)
+[![Documentation Status](https://img.shields.io/readthedocs/jewcal?logo=readthedocs&logoColor=white&label=Docs)](https://docs.jewcal.dev/en/latest/)
 
 <!-- include_intro_start -->
 
