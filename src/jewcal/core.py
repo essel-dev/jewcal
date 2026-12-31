@@ -119,7 +119,8 @@ False
 from datetime import UTC, date, timedelta
 from typing import Final, Self
 
-from .constants import Action
+from jewcal.constants import Action
+
 from .models.events import Events
 from .models.jewish_date import JewishDate, Month
 from .models.zmanim import Location, Zmanim
@@ -170,19 +171,13 @@ class JewCal:
         self._zmanim = None
         self._is_after_nightfall: bool | None = None
         if location:
-            self._zmanim = Zmanim(gregorian, location, set_hadlokas_haneiros=True)
+            self._zmanim = Zmanim(gregorian, location)
 
             if gregorian_date is None:
-                self._is_after_nightfall = self._zmanim.is_now_after_nightfall(
-                    use_tzeis_hakochavim=location.use_tzeis_hakochavim,
-                )
+                self._is_after_nightfall = self._zmanim.is_now_after_nightfall()
                 if self._is_after_nightfall:
                     gregorian += timedelta(days=1)
-                    self._zmanim = Zmanim(
-                        gregorian,
-                        location,
-                        set_hadlokas_haneiros=True,
-                    )
+                    self._zmanim = Zmanim(gregorian, location)
 
         absdate = gregorian_to_absdate(gregorian.year, gregorian.month, gregorian.day)
         year, month, day = absdate_to_jewish(absdate)
@@ -192,8 +187,8 @@ class JewCal:
         weekday: int = weekday_from_absdate(absdate)
         self._events = Events(weekday, month, day, diaspora)
 
-        if self._zmanim is not None and self._events.action != Action.CANDLES.value:
-            self._zmanim.hadlokas_haneiros = None
+        if self._zmanim is not None and self._events.action == Action.CANDLES:
+            self._zmanim._set_hadlokas_haneiros()
 
     @classmethod
     def from_jewish_date(

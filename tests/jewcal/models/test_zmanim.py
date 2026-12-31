@@ -234,11 +234,13 @@ class ZmanimTestCase(TestCase):
         mock_today.return_value = date(2024, 5, 31)
         mock_now.return_value = datetime(2024, 5, 31, 23, 30, 0, tzinfo=UTC)
         zmanim = Zmanim(date(2024, 5, 31), location)
+        self.assertTrue(zmanim.is_now_after_nightfall())
         self.assertTrue(
             zmanim.is_now_after_nightfall(
                 use_tzeis_hakochavim=location.use_tzeis_hakochavim,
             ),
         )
+        self.assertTrue(zmanim.is_now_after_nightfall(use_tzeis_hakochavim=False))
 
     @patch('src.jewcal.models.zmanim.datetime_now', autospec=True)
     @patch('src.jewcal.models.zmanim.date_today', autospec=True)

@@ -41,3 +41,8 @@ class SunTestCase(TestCase):
             expected_tzeis_hakochavim,
             sun.deg_below_horizon(8.5, SunEvent.SET),
         )
+
+    def test_polar_day_raises(self) -> None:
+        """Polar day/night raises a clear ValueError."""
+        with self.assertRaisesRegex(ValueError, 'Cannot calculate sunrise/sunset'):
+            Sun(date(2026, 6, 21), 78.22, 15.65)
