@@ -43,7 +43,7 @@ class Location:
     """Tzeis at minutes after sunset (default 72, Rabbeinu Tam)."""
 
     timezone: tz_info | str = field(default=UTC)
-    """Timezone for zmanim and nightfall date rollover (IANA name or `tzinfo`)."""
+    """Timezone for zmanim and nightfall date rollover (`IANA` name or `tzinfo`)."""
 
     _tzinfo: tz_info = field(init=False, repr=False)
 
@@ -97,7 +97,14 @@ class Location:
 
 @dataclass
 class Zmanim:
-    """The zmanim of the day."""
+    """The zmanim of the day.
+
+    Args:
+        gregorian_date: The date to calculate the Zmanim for.
+        location: The location to calculate the Zmanim for.
+        set_hadlokas_haneiros: `True` to set :py:attr:`hadlokas_haneiros`,
+            `False` otherwise.
+    """
 
     gregorian_date: InitVar[date]
     """The date to calculate the Zmanim for."""
@@ -121,7 +128,7 @@ class Zmanim:
     """Hadlokas Haneiros at minutes before sunset."""
 
     tzeis_hakochavim: datetime | None = field(init=False, default=None)
-    """Nightfall at 8.5 degrees below the horizon, or `None` if unavailable."""
+    """Nightfall at 8.5 degrees below the horizon, or `None` if not reached."""
 
     tzeis_minutes: datetime = field(init=False)
     """Nightfall at minutes after sunset."""
@@ -130,11 +137,11 @@ class Zmanim:
 
     @property
     def tzeis(self) -> datetime:
-        """Get the configured Tzeis (nightfall) time.
+        """Get the configured nightfall time.
 
         Returns:
-            `tzeis_hakochavim` if `Location.use_tzeis_hakochavim` is `True` and
-            available, otherwise `tzeis_minutes`.
+            :py:attr:`tzeis_hakochavim` if :py:attr:`Location.use_tzeis_hakochavim`
+            is `True` and available, otherwise :py:attr:`tzeis_minutes`.
         """
         if self._location.use_tzeis_hakochavim and self.tzeis_hakochavim is not None:
             return self.tzeis_hakochavim
@@ -235,7 +242,7 @@ class Zmanim:
         *,
         use_tzeis_hakochavim: bool | None = None,
     ) -> bool:
-        """Is now after nightfall.
+        """Is is after nightfall right now.
 
         If the date is today, check if `datetime.now` is after nightfall.
 

@@ -64,6 +64,8 @@ html_theme: str = 'sphinx_rtd_theme'
 html_title: str = 'Python Jewish Calendar & Zmanim'
 html_static_path: list[str] = ['_static']
 
+html_favicon: str = '_static/favicon.svg'
+
 # https://github.com/readthedocs/sphinx_rtd_theme/issues/1301#issuecomment-1219961515
 # https://gist.github.com/nocarryr/846301fd5c9083e2243346d19e55b5a3#file-conf-pyL31
 # Uncomment this line to set `display: block;` on `.py.property` tags

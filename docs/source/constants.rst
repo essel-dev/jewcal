@@ -6,12 +6,14 @@ On :py:class:`~jewcal.Events`, ``shabbos``, ``yomtov``, and ``action`` are ``Non
 Month
 -----
 
-:py:class:`~jewcal.Month` is an enum of Hebrew months (e.g., :py:attr:`Month.NISAN <jewcal.Month.NISAN>`) for use with :py:meth:`~jewcal.JewCal.from_jewish_date` and :py:attr:`~jewcal.JewishDate.month`.
+:py:class:`~jewcal.Month` is an enum of Hebrew months (e.g., :py:attr:`Month.NISAN <jewcal.Month.NISAN>`)
+for use with :py:meth:`JewCal.from_jewish_date <jewcal.JewCal.from_jewish_date>` and :py:attr:`JewishDate.month <jewcal.JewishDate.month>`.
 
 Action
 ------
 
-:py:class:`~jewcal.Action` is an enum of event actions (:py:attr:`Action.CANDLES <jewcal.Action.CANDLES>`, :py:attr:`Action.HAVDALAH <jewcal.Action.HAVDALAH>`) returned by :py:attr:`Events.action <jewcal.Events.action>`.
+:py:class:`~jewcal.Action` is an enum of event actions (:py:attr:`Action.CANDLES <jewcal.Action.CANDLES>`,
+:py:attr:`Action.HAVDALAH <jewcal.Action.HAVDALAH>`) returned by :py:attr:`Events.action <jewcal.Events.action>`.
 
 .. note::
 

@@ -154,8 +154,8 @@ class JewCal:
         """Create a `JewCal` instance from a Gregorian date (default: today).
 
         - Zmanim are available only if :py:class:`Location` is set.
-        - When `gregorian_date` is omitted (today), if `datetime.now` is after
-          nightfall, the next day for :py:attr:`jewish_date` is set.
+        - When `gregorian_date` is omitted (today) and it is past
+          :py:attr:`Zmanim.tzeis`, :py:attr:`jewish_date` advances to the next day.
 
         Args:
             gregorian_date: The Gregorian date to convert from, default is today.
@@ -204,7 +204,8 @@ class JewCal:
 
         Args:
             year: The Jewish year (e.g. `5787`).
-            month: The Jewish month (`1`-`12`, `13` in a leap year, or a `Month` enum).
+            month: The Jewish month (`1`-`12`, `13` in a leap year, or a
+                :py:class:`Month` enum).
             day: The day of the Jewish month (`1`-`29` or `1`-`30`).
             location: The location to calculate the Zmanim for.
             diaspora: `True` if outside of Israel, `False` if in Israel.
@@ -275,8 +276,8 @@ class JewCal:
     def to_dict(self) -> dict[str, object]:
         """Get the Jewish date, events, zmanim, and boolean flags as a dictionary.
 
-        `is_issur_melacha_now` and `is_after_nightfall` are `None` when an explicit
-        date is given or `location` is not set.
+        :py:meth:`is_issur_melacha_now` and :py:meth:`is_after_nightfall` are `None`
+        when an explicit date is given or a :py:class:`Location` is not set.
 
         Returns:
             A JSON-serializable dictionary representation of the `JewCal` object.
@@ -391,13 +392,15 @@ class JewCal:
     def is_issur_melacha_now(self, *, start_at_plag: bool = False) -> bool:
         """Is it Issur Melacha right now.
 
-        Returns `True` if `is_issur_melacha()` is `True`, or if `zmanim` is set and
-        the current time is between `hadlokas_haneiros` (or `plag_hamincha` when
-        `start_at_plag=True`) and `zmanim.tzeis`.
+        Returns `True` if :py:meth:`is_issur_melacha` is `True`, or if
+        :py:attr:`zmanim` is set and the current time is between
+        :py:attr:`Zmanim.hadlokas_haneiros` (or :py:attr:`Zmanim.plag_hamincha` when
+        `start_at_plag=True`) and :py:attr:`Zmanim.tzeis`.
 
         Args:
-            start_at_plag: `True` to start Issur Melacha at `plag_hamincha` instead of
-                `hadlokas_haneiros`.
+            start_at_plag: `True` to start Issur Melacha at
+                :py:attr:`Zmanim.plag_hamincha` instead of
+                :py:attr:`Zmanim.hadlokas_haneiros`.
 
         Returns:
             `True` if Issur Melacha is active right now, `False` otherwise.
@@ -420,8 +423,8 @@ class JewCal:
         """Did today roll over to the next Jewish date after nightfall.
 
         Returns `True` only when created for today (no explicit Gregorian or
-        Jewish date), `location` is set, and the current time was past nightfall
-        (according to `Location.use_tzeis_hakochavim`).
+        Jewish date), a :py:class:`Location` is set, and the current time was past
+        :py:attr:`Zmanim.tzeis`.
 
         Returns:
             `True` if the date rolled over after nightfall, `False` otherwise.

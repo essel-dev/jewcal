@@ -13,7 +13,14 @@ from jewcal.constants import (
 
 @dataclass
 class Events:
-    """The events with an action."""
+    """The events with an action.
+
+    Args:
+        weekday: The weekday number in the range of 0-6, where 0=Sunday.
+        month: The month of the Jewish year.
+        day: The day of the Jewish month.
+        diaspora: `True` if outside of Israel, `False` if in Israel.
+    """
 
     weekday: InitVar[int]
     """The weekday number in the range of 0-6, where 0=Sunday."""
@@ -22,7 +29,7 @@ class Events:
     """The month of the Jewish year."""
 
     day: InitVar[int]
-    """The day in the Jewish month."""
+    """The day of the Jewish month."""
 
     diaspora: InitVar[bool]
     """`True` if outside of Israel, `False` if in Israel."""
@@ -36,7 +43,8 @@ class Events:
     action: Action | None = field(init=False, default=None)
     """The action (`Candles` or `Havdalah`).
 
-    If Shabbos and Yom Tov has `Candles` and `Havdalah`, `Candles` has priority.
+    When Shabbos and Yom Tov overlap with both `Candles` and `Havdalah`,
+    `Candles` takes priority.
     """
 
     _shabbos_type: EventType | None = field(init=False, default=None, repr=False)
@@ -48,7 +56,7 @@ class Events:
         Args:
             weekday:  The weekday number in the range of 0-6, where 0=Sunday.
             month: The month of the Jewish year.
-            day: The day in the Jewish month.
+            day: The day of the Jewish month.
             diaspora: `True` if outside of Israel, `False` if in Israel.
         """
         self._set_shabbos(weekday)
