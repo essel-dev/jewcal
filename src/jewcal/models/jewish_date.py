@@ -68,10 +68,10 @@ class JewishDate:
     """The year in the Jewish calendar."""
 
     month: int
-    """The month in the Jewish year."""
+    """The month of the Jewish year."""
 
     day: int
-    """The day in the Jewish month."""
+    """The day of the Jewish month."""
 
     gregorian_date: date
     """The date in the Gregorian calendar."""

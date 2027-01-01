@@ -124,4 +124,6 @@ Tzeis (72m):       20:51 IDT
 
 ## Powered by JewCal
 
-- [`jewcal-web`](https://github.com/essel-dev/jewcal-web) — Hosted web app ([jewcal.app](https://jewcal.app)) and public JSON API ([jewcal.dev](https://jewcal.dev))
+- [`jewcal-web`](https://github.com/essel-dev/jewcal-web) — Hosted web app ([jewcal.app](https://jewcal.app)) and JSON API ([jewcal.dev](https://jewcal.dev))
+
+*Zmanim are astronomical calculations; consult your local authority for halachic observance.*

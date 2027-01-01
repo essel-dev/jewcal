@@ -25,6 +25,7 @@ Events & Action
 
 .. autoclass:: Events
     :members:
+    :exclude-members: weekday, month, day, diaspora
 
 .. autoclass:: Action
    :members:
@@ -39,6 +40,7 @@ Location & Zmanim
 
 .. autoclass:: Zmanim
     :members:
+    :exclude-members: gregorian_date, location, set_hadlokas_haneiros
 
 CLI
 ---
